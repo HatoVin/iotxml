@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+/* Palet: #ebf4dd #90ab8b #5a7863 #3b4953; warna gelap diturunkan dari hue yang sama.
+   Hijau = normal, amber = HIGH, merah = CRITICAL/SOS */
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+
+  --color-forest-950: #3b4953;
+  --color-forest-900: #323e47;
+  --color-forest-800: #4f6a58;
+  --color-fog: #b9cbb4;
+
+  --color-mint: #ebf4dd;
+  --color-sage: #90ab8b;
+  --color-line: #dfe6d6;
+  --color-ink: #26313a;
+  --color-muted: #5a6872;
+
+  --color-leaf: #5a7863;
+  --color-lime: #ebf4dd;
+
+  --color-ok: #486350;
+  --color-ok-soft: #ebf4dd;
+  --color-high: #9a5200;
+  --color-high-soft: #fdeed3;
+  --color-crit: #c81e2d;
+  --color-crit-soft: #fde6e7;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(80% 80% at 75% 0%, #ebf4dd 0%, transparent 65%),
+    radial-gradient(70% 70% at 100% 100%, #5a7863 0%, transparent 70%),
+    #90ab8b;
+  background-attachment: fixed;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #90ab8b transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    scroll-behavior: smooth;
+  }
+}
