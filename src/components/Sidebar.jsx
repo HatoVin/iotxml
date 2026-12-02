@@ -1,60 +1,125 @@
-import { Watch } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
-import { MENU } from '../menu'
+import { LogOut, UserRound, Watch } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Badge } from '@/components/ui/badge'
+import {
+  Sidebar as SidebarRoot,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar'
+import { useRole } from '../context/useRole'
 
-// Menu samping (di layar kecil menjadi baris menu horizontal).
-export default function Sidebar({ deviceId, online, pending, usingDummy }) {
+// Menu aktif; detail gelang (/admin/gelang/...) dihitung bagian dari Ringkasan admin.
+const isActive = (to, pathname) =>
+  pathname === to || (to === '/admin' && pathname.startsWith('/admin/gelang/'))
+
+// Menu samping kedua peran: bisa diciutkan jadi ikon; di HP menjadi panel geser.
+// children: blok di bawah logo, misalnya gelang yang sedang dipantau.
+export default function Sidebar({ menu, badgeTo, pending, children }) {
+  const { user, signOut } = useRole()
+  const { pathname } = useLocation()
+  const { setOpenMobile } = useSidebar()
+  const admin = user.role === 'admin'
+
   return (
-    <aside className="flex min-w-0 shrink-0 flex-col text-white lg:w-56 lg:py-3">
-      <div className="flex items-center gap-2.5 px-3 py-3 lg:border-b lg:border-white/10 lg:pb-5">
-        <Watch size={22} className="text-lime" />
-        <span className="text-lg font-semibold tracking-tight">Smart SOS</span>
-      </div>
+    <SidebarRoot collapsible="icon" variant="inset">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild size="lg" tooltip={admin ? 'Smart SOS, Admin' : 'Smart SOS'}>
+              <Link to={menu[0].to} onClick={() => setOpenMobile(false)}>
+                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
+                  <Watch className="size-4" />
+                </span>
+                <span className="flex items-center gap-2 text-base font-semibold">
+                  Smart SOS
+                  {admin && <Badge>Admin</Badge>}
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        {children}
+      </SidebarHeader>
 
-      <div className="mx-1 hidden items-center gap-3 rounded-xl bg-white/5 p-2.5 lg:mt-5 lg:flex">
-        <span className="grid size-9 place-items-center rounded-lg bg-linear-to-br from-lime to-sage text-forest-950">
-          <Watch size={18} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-xs text-fog">Perangkat</p>
-          <p className="truncate text-sm font-medium">{deviceId}</p>
-        </div>
-        <span
-          title={online ? 'Online' : 'Offline'}
-          className={`ml-auto size-2 shrink-0 rounded-full ${online ? 'bg-sage' : 'border border-fog'}`}
-        />
-      </div>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Navigasi</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <nav>
+              <SidebarMenu>
+                {menu.map((item) => (
+                  <MenuItem
+                    key={item.to}
+                    {...item}
+                    active={isActive(item.to, pathname)}
+                    count={item.to === badgeTo ? pending : 0}
+                    onClick={() => setOpenMobile(false)}
+                  />
+                ))}
+              </SidebarMenu>
+            </nav>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
 
-      <nav className="flex gap-1 overflow-x-auto px-1 pb-1 lg:mt-6 lg:flex-col">
-        <p className="mb-2 hidden px-2 text-xs text-fog lg:block">Navigasi</p>
-        {MENU.map(({ icon: Icon, label, to }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex shrink-0 items-center gap-3 rounded-xl p-1.5 pr-3 text-sm transition-colors hover:bg-white/10 ${
-                isActive ? 'bg-white/12 font-medium' : 'text-white/80'
-              }`
-            }
-          >
-            <span className="grid size-8 place-items-center rounded-lg bg-white/8">
-              <Icon size={16} />
-            </span>
-            {label}
-            {to === '/riwayat-sos' && pending > 0 && (
-              <span className="ml-auto rounded-full bg-lime px-2 text-xs font-semibold tabular-nums text-forest-950">
-                {pending}
-              </span>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild size="lg" tooltip={`${user.name}, data contoh`}>
+              <div>
+                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted">
+                  <UserRound className="size-4" />
+                </span>
+                <span className="grid flex-1 leading-tight">
+                  <span className="truncate font-medium">{user.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">Data contoh</span>
+                </span>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton type="button" tooltip="Keluar" onClick={signOut} className="cursor-pointer">
+              <LogOut />
+              <span>Keluar</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </SidebarRoot>
+  )
+}
 
-      <div className="mt-auto hidden px-3 text-sm lg:block">
-        <p className="text-xs text-fog">Sumber data</p>
-        <p className="mt-0.5 font-medium">{usingDummy ? 'Data contoh' : 'Firebase'}</p>
-      </div>
-    </aside>
+function MenuItem({ icon: Icon, label, to, active, count, onClick }) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        asChild
+        isActive={active}
+        tooltip={count > 0 ? `${label}, ${count} belum ditanggapi` : label}
+      >
+        <Link to={to} aria-current={active ? 'page' : undefined} onClick={onClick}>
+          <Icon />
+          <span>{label}</span>
+        </Link>
+      </SidebarMenuButton>
+      {count > 0 && (
+        <>
+          <SidebarMenuBadge className="bg-crit-solid text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white">
+            {count}
+          </SidebarMenuBadge>
+          {/* Pengganti angka saat sidebar diciutkan */}
+          <span className="pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full bg-crit-solid group-data-[collapsible=icon]:block" />
+        </>
+      )}
+    </SidebarMenuItem>
   )
 }

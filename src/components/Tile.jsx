@@ -1,54 +1,80 @@
+import { useContext } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { cn } from 'cn'
+import { BasePathContext } from '../context/BasePathContext'
 
-// Kerangka tile di halaman utama: ikon + label, isi, satu baris status.
-// Link menutupi seluruh tile; tombol di dalam tile memakai `relative z-10`.
+// Kartu ringkas (Card shadcn): ikon + label, isi, satu baris status.
+// Link menutupi seluruh kartu; tombol di dalamnya memakai `relative z-10`.
+// solid: kartu berwarna penuh, jadi teksnya putih.
+// visual: isi mengisi sisa tinggi kartu, untuk gambar/grafik.
 export default function Tile({
   to,
   icon: Icon,
   label,
+  action,
   status,
-  statusTone = 'text-muted',
-  surface = 'bg-white',
-  dark = false,
+  statusTone = 'text-muted-foreground',
+  solid = false,
+  visual = false,
   className = '',
   children,
 }) {
-  const soft = dark ? 'text-white' : 'text-muted'
+  const base = useContext(BasePathContext)
+  const soft = solid ? 'text-white' : 'text-muted-foreground'
 
   return (
-    <section
+    <Card
       data-tile={label}
-      className={`group relative flex min-h-36 min-w-0 flex-col justify-between gap-2 rounded-2xl p-4 transition-shadow hover:shadow-lg hover:shadow-forest-900/15 lg:min-h-0 ${surface} ${
-        dark ? 'text-white' : ''
-      } ${className}`}
+      className={cn(
+        'relative min-h-36 min-w-0 justify-between gap-2 py-3 shadow-none transition-colors hover:border-ring lg:min-h-0',
+        solid && 'text-white',
+        className,
+      )}
     >
-      <div className={`flex items-center gap-2 text-sm ${soft}`}>
-        {Icon && <Icon size={16} className="shrink-0" />}
-        <h2 className="truncate">{label}</h2>
-      </div>
+      <CardHeader className="gap-0 px-4">
+        <CardDescription className={cn('flex min-w-0 items-center gap-2', soft)}>
+          {Icon && <Icon size={16} className="shrink-0" />}
+          <h2 className="truncate">{label}</h2>
+        </CardDescription>
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
 
-      {children}
+      <CardContent className={cn('px-4', visual && 'h-24 min-h-0 lg:h-auto lg:flex-1')}>
+        {children}
+      </CardContent>
 
-      <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
-        <p className={`truncate text-sm ${dark ? 'text-white' : statusTone}`}>{status}</p>
+      <CardFooter className="justify-between gap-2 px-4 whitespace-nowrap">
+        <div className={cn('truncate text-sm', solid ? 'text-white' : statusTone)}>{status}</div>
         <Link
-          to={to}
+          to={base + to}
           aria-label={`Lihat detail ${label}`}
-          className={`shrink-0 text-xs after:absolute after:inset-0 after:rounded-2xl group-hover:underline ${soft}`}
+          className={cn(
+            'shrink-0 text-xs after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50',
+            soft,
+          )}
         >
           Lihat detail →
         </Link>
-      </div>
-    </section>
+      </CardFooter>
+    </Card>
   )
 }
 
-// Angka besar di tengah tile.
-export function TileValue({ children, unit }) {
+// Angka besar di kartu.
+export function TileValue({ children, unit, className }) {
   return (
-    <p className="text-3xl leading-none font-medium tracking-tight whitespace-nowrap">
+    <CardTitle className={cn('text-3xl tracking-tight whitespace-nowrap tabular-nums', className)}>
       {children}
-      {unit && <span className="ml-1 text-base text-muted">{unit}</span>}
-    </p>
+      {unit && <span className="ml-1 text-base font-normal text-muted-foreground">{unit}</span>}
+    </CardTitle>
   )
 }

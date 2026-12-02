@@ -60,4 +60,4 @@ export function timeAgo(ms) {
   return `${Math.floor(s / 86400)} hari lalu`
 }
 
-export const formatBpm = (bpm, valid) => (valid && bpm > 0 ? `${bpm}` : '--')
+export const formatBpm = (bpm, valid) => (valid && bpm > 0 ? `${bpm}` : '—')
