@@ -5,7 +5,7 @@ import { createIntegrations } from './integrations'
 import { createNotifications } from './notifications'
 import { createUsers } from './users'
 
-export const STORE_VERSION = 1
+export const STORE_VERSION = 2 // naik jika bentuk data berubah; data lama di localStorage diabaikan
 
 // Seluruh state awal mode demo. Waktu dihitung mundur dari `now`.
 export function createMockState(now = Date.now()) {
@@ -20,7 +20,7 @@ export function createMockState(now = Date.now()) {
     notifications: createNotifications(now),
     conversations: createConversations(now),
     integrations: createIntegrations(),
-    settings: { simRunning: true, simIntervalMs: 2000 },
+    settings: { simRunning: true, simIntervalMs: 2000, maintenance: false },
   }
 }
 

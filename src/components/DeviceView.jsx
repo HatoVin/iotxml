@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
+import ErrorPage from './ErrorPage'
 import { BasePathContext } from '../context/BasePathContext'
 import { useData } from '../context/useData'
-import { useRole } from '../context/useRole'
+import { useAuth } from '../context/useAuth'
 import DashboardPage from '../pages/DashboardPage'
 import HeartRatePage from '../pages/HeartRatePage'
 import SosHistoryPage from '../pages/SosHistoryPage'
@@ -11,7 +12,7 @@ import DevicePage from '../pages/DevicePage'
 // Dashboard + halaman detail satu gelang; dipakai penanggap dan admin.
 // readOnly: tanpa tombol Tanggapi (hanya penanggap yang menanggapi).
 export default function DeviceView({ deviceId, base = '', readOnly = false }) {
-  const { user } = useRole()
+  const { user } = useAuth()
   const { devices, bpmHistoryOf, eventsOf, pendingOf, acknowledge } = useData()
 
   const device = devices[deviceId]
@@ -43,7 +44,7 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
           path="perangkat"
           element={<DevicePage device={device} events={events} deviceId={deviceId} />}
         />
-        <Route path="*" element={<Navigate to={base || '/'} replace />} />
+        <Route path="*" element={<ErrorPage code={404} embedded />} />
       </Routes>
     </BasePathContext.Provider>
   )

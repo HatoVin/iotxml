@@ -6,12 +6,12 @@ import DevicePicker from '../components/DevicePicker'
 import DeviceView from '../components/DeviceView'
 import Sidebar from '../components/Sidebar'
 import { useData } from '../context/useData'
-import { useRole } from '../context/useRole'
+import { useAuth } from '../context/useAuth'
 import { MENU } from '../menu'
 
 // Tampilan penanggap: hanya gelang yang ditugaskan kepadanya.
 export default function CaregiverLayout() {
-  const { user } = useRole()
+  const { user } = useAuth()
   const { devicesOf, pendingOf } = useData()
   const { pathname } = useLocation()
   const [picked, setPicked] = useState(null)
@@ -23,7 +23,7 @@ export default function CaregiverLayout() {
 
   return (
     <AppShell
-      title={MENU.find((m) => m.to === pathname)?.label || 'Dashboard'}
+      title={MENU.find((m) => m.to === pathname)?.label || (home ? 'Dashboard' : 'Tidak ditemukan')}
       subtitle={deviceId && <DeviceSubtitle deviceId={deviceId} />}
       backTo={home ? null : '/'}
       bellTo="/riwayat-sos"

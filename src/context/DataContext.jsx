@@ -217,6 +217,12 @@ export function DataProvider({ children }) {
       integrations: s.integrations.map((i) => (i.id === id ? { ...i, connected } : i)),
     }))
 
+  const addNotification = (n) =>
+    change((s) => ({
+      ...s,
+      notifications: [{ id: `ntf-${Date.now()}`, read: false, ts: Date.now(), ...n }, ...s.notifications],
+    }))
+
   const setSettings = (patch) => change((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
 
   function resetDemoData() {
@@ -273,6 +279,7 @@ export function DataProvider({ children }) {
     removeUser,
     setDeviceMeta,
     markNotificationRead,
+    addNotification,
     sendMessage,
     setIntegration,
     setSettings,
