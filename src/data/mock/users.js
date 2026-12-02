@@ -1,6 +1,8 @@
 // (usulan) users/<userId>. Penugasan gelang hanya disimpan di device_ids.
 // status: active (Aktif) | invited (Diundang) | inactive (Nonaktif) | pending (Menunggu persetujuan)
-// Username admin, penanggap, dan penanggap2 dipakai untuk login demo (Tahap 2).
+// Akun demo: admin/admin123 (wajib OTP 123456), penanggap/penanggap123, penanggap2/penanggap123.
+// Password disimpan apa adanya HANYA karena ini data contoh; Firebase Auth tidak pernah
+// menyimpan password di database.
 export const createUsers = (now) => [
   {
     id: 'user-admin',
@@ -8,6 +10,7 @@ export const createUsers = (now) => [
     name: 'Admin Posko',
     email: 'admin@example.com',
     phone: '0812-0000-0001',
+    password: 'admin123',
     role: 'admin',
     status: 'active',
     device_ids: [],
@@ -19,6 +22,7 @@ export const createUsers = (now) => [
     name: 'Dapin',
     email: 'dapin@example.com',
     phone: '0812-0000-0002',
+    password: 'penanggap123',
     role: 'caregiver',
     status: 'active',
     device_ids: ['wristband-01', 'wristband-02'],
@@ -30,6 +34,7 @@ export const createUsers = (now) => [
     name: 'Rani',
     email: 'rani@example.com',
     phone: '0812-0000-0003',
+    password: 'penanggap123',
     role: 'caregiver',
     status: 'active',
     device_ids: ['wristband-03'],
@@ -41,6 +46,7 @@ export const createUsers = (now) => [
     name: 'Bagas',
     email: 'bagas@example.com',
     phone: '0812-0000-0004',
+    password: 'penanggap123',
     role: 'caregiver',
     status: 'active',
     device_ids: ['wristband-04', 'wristband-05'],
@@ -52,6 +58,7 @@ export const createUsers = (now) => [
     name: 'Sinta',
     email: 'sinta@example.com',
     phone: '0812-0000-0005',
+    password: 'penanggap123',
     role: 'caregiver',
     status: 'invited',
     device_ids: [],
@@ -63,6 +70,7 @@ export const createUsers = (now) => [
     name: 'Yoga',
     email: 'yoga@example.com',
     phone: '0812-0000-0006',
+    password: 'penanggap123',
     role: 'caregiver',
     status: 'inactive',
     device_ids: [],
@@ -75,12 +83,10 @@ export const createUsers = (now) => [
     name: 'Fajar',
     email: 'fajar@example.com',
     phone: '0812-0000-0007',
+    password: 'penanggap123',
     role: 'caregiver',
     status: 'pending',
     device_ids: [],
     created_at_ms: now - 5 * 3600000,
   },
 ]
-
-// Untuk sesi demo yang belum memakai provider (services/auth.js).
-export const demoUsers = createUsers(0)

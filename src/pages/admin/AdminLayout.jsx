@@ -1,5 +1,6 @@
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Route, Routes, useLocation, useParams } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
+import ErrorPage from '../../components/ErrorPage'
 import DeviceSubtitle from '../../components/DeviceSubtitle'
 import DeviceView from '../../components/DeviceView'
 import Sidebar from '../../components/Sidebar'
@@ -16,10 +17,11 @@ const DETAIL = /^\/admin\/gelang\/([^/]+)(\/[^/]+)?\/?$/
 function describe(pathname, wearerOf, deviceIds) {
   const [, id, sub] = pathname.match(DETAIL) || []
   if (!id) {
-    const title = ADMIN_MENU.find((m) => m.to === pathname)?.label || 'Ringkasan'
     const home = pathname === '/admin'
+    const title = ADMIN_MENU.find((m) => m.to === pathname)?.label || (home ? 'Ringkasan' : 'Tidak ditemukan')
     return { title, backTo: home ? null : '/admin', fixed: home }
   }
+  if (!deviceIds.includes(id)) return { title: 'Tidak ditemukan', backTo: '/admin' }
   const page = MENU.find((m) => m.to === sub)?.label
   return {
     title: page ? `${page}, ${wearerOf(id)}` : `${wearerOf(id)}, ${id}`,
@@ -46,7 +48,7 @@ export default function AdminLayout() {
         <Route path="perangkat" element={<AdminDevicesPage />} />
         <Route path="pengguna" element={<AdminUsersPage />} />
         <Route path="gelang/:deviceId/*" element={<AdminDeviceDetail />} />
-        <Route path="*" element={<Navigate to="/admin" replace />} />
+        <Route path="*" element={<ErrorPage code={404} embedded />} />
       </Routes>
     </AppShell>
   )
@@ -56,7 +58,7 @@ function AdminDeviceDetail() {
   const { deviceId } = useParams()
   const { deviceIds } = useData()
 
-  if (!deviceIds.includes(deviceId)) return <Navigate to="/admin" replace />
+  if (!deviceIds.includes(deviceId)) return <ErrorPage code={404} embedded />
   return (
     <DeviceView
       key={deviceId}

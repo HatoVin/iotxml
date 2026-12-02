@@ -15,7 +15,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { useRole } from '../context/useRole'
+import { useAuth } from '../context/useAuth'
 
 // Menu aktif; detail gelang (/admin/gelang/...) dihitung bagian dari Ringkasan admin.
 const isActive = (to, pathname) =>
@@ -24,7 +24,7 @@ const isActive = (to, pathname) =>
 // Menu samping kedua peran: bisa diciutkan jadi ikon; di HP menjadi panel geser.
 // children: blok di bawah logo, misalnya gelang yang sedang dipantau.
 export default function Sidebar({ menu, badgeTo, pending, children }) {
-  const { user, signOut } = useRole()
+  const { user, signOut } = useAuth()
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
   const admin = user.role === 'admin'
