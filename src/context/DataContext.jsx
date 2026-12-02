@@ -244,6 +244,10 @@ export function DataProvider({ children }) {
     mode: DATA_MODE,
     connection,
     connectionError,
+    // Mode firebase: menunggu data pertama (tampilkan skeleton)
+    loading: connection === 'connecting',
+    // Data terbaru dari gelang mana pun (untuk "Diperbarui x detik lalu")
+    lastUpdated: Math.max(0, ...deviceIds.map((id) => devices[id]?.last_seen_ms || 0)),
     deviceIds,
     devices,
     deviceMeta: store.deviceMeta,

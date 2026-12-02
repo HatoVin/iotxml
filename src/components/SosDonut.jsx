@@ -11,7 +11,7 @@ export default function SosDonut({ total, gesture, touch }) {
   return (
     <svg
       viewBox="0 0 100 100"
-      className="aspect-square h-full max-h-36 shrink-0 lg:[@media(min-height:740px)]:h-48 lg:[@media(min-height:740px)]:max-h-none"
+      className="aspect-square h-full max-h-36 shrink-0 lg:[@container(min-height:560px)]:h-48 lg:[@container(min-height:560px)]:max-h-none"
       role="img"
       aria-label={`${total} kejadian: ${gesture} gestur, ${touch} sentuhan`}
     >

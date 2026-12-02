@@ -1,4 +1,4 @@
-import { LogOut, UserRound, Watch } from 'lucide-react'
+import { Watch } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -13,21 +13,29 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
 import { useAuth } from '../context/useAuth'
+import { itemOf } from '../menu'
+import { SidebarUserMenu } from './UserMenu'
 
 // Menu aktif; detail gelang (/admin/gelang/...) dihitung bagian dari Ringkasan admin.
-const isActive = (to, pathname) =>
-  pathname === to || (to === '/admin' && pathname.startsWith('/admin/gelang/'))
+function activeTo(groups, pathname) {
+  if (pathname.startsWith('/admin/gelang/')) return '/admin'
+  return itemOf(groups, pathname)?.to
+}
 
-// Menu samping kedua peran: bisa diciutkan jadi ikon; di HP menjadi panel geser.
-// children: blok di bawah logo, misalnya gelang yang sedang dipantau.
-export default function Sidebar({ menu, badgeTo, pending, children }) {
-  const { user, signOut } = useAuth()
+// Menu samping kedua peran, dikelompokkan (Umum, Halaman, Lainnya).
+// Bisa diciutkan jadi ikon; di HP menjadi panel geser.
+// children: pemilih gelang di bawah logo.
+export default function Sidebar({ groups, badgeTo, pending, children }) {
+  const { user } = useAuth()
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
   const admin = user.role === 'admin'
+  const active = activeTo(groups, pathname)
+  const home = groups[0].items[0].to
 
   return (
     <SidebarRoot collapsible="icon" variant="inset">
@@ -35,7 +43,7 @@ export default function Sidebar({ menu, badgeTo, pending, children }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg" tooltip={admin ? 'Smart SOS, Admin' : 'Smart SOS'}>
-              <Link to={menu[0].to} onClick={() => setOpenMobile(false)}>
+              <Link to={home} onClick={() => setOpenMobile(false)}>
                 <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
                   <Watch className="size-4" />
                 </span>
@@ -51,49 +59,33 @@ export default function Sidebar({ menu, badgeTo, pending, children }) {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Navigasi</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <nav>
-              <SidebarMenu>
-                {menu.map((item) => (
-                  <MenuItem
-                    key={item.to}
-                    {...item}
-                    active={isActive(item.to, pathname)}
-                    count={item.to === badgeTo ? pending : 0}
-                    onClick={() => setOpenMobile(false)}
-                  />
-                ))}
-              </SidebarMenu>
-            </nav>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <nav aria-label="Menu utama">
+          {groups.map((group) => (
+            <SidebarGroup key={group.label}>
+              {/* Saat diciutkan, label tak terlihat menumpuk di atas menu sebelumnya; jangan sampai menghalangi klik */}
+              <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">{group.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {group.items.map((item) => (
+                    <MenuItem
+                      key={item.to}
+                      {...item}
+                      active={item.to === active}
+                      count={item.to === badgeTo ? pending : 0}
+                      onClick={() => setOpenMobile(false)}
+                    />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </nav>
       </SidebarContent>
 
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild size="lg" tooltip={`${user.name}, data contoh`}>
-              <div>
-                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted">
-                  <UserRound className="size-4" />
-                </span>
-                <span className="grid flex-1 leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">Data contoh</span>
-                </span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton type="button" tooltip="Keluar" onClick={signOut} className="cursor-pointer">
-              <LogOut />
-              <span>Keluar</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <SidebarUserMenu />
       </SidebarFooter>
+      <SidebarRail />
     </SidebarRoot>
   )
 }

@@ -1,10 +1,11 @@
-import { Hand, RotateCw } from 'lucide-react'
+import { Hand, RotateCw, ShieldCheck } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import AckButton from './AckButton'
 import DetailLink from './DetailLink'
+import EmptyState from './EmptyState'
 import SosDonut from './SosDonut'
 import StatusBadge from './StatusBadge'
 import { useNow } from '../hooks/useNow'
@@ -36,17 +37,19 @@ export default function SosPanel({ events, pending, ack, className }) {
         </CardAction>
       </CardHeader>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-2 px-4">
-        <div className="flex h-32 items-center justify-center gap-5 lg:h-auto lg:min-h-20 lg:flex-1 lg:[@media(min-height:740px)]:flex-col">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-2 px-4 lg:[container-type:size]">
+        <div className="flex h-32 items-center justify-center gap-5 lg:h-auto lg:min-h-20 lg:flex-1 lg:[@container(min-height:560px)]:flex-col">
           <SosDonut total={events.length} gesture={gesture} touch={touch} />
-          <ul className="grid min-w-30 gap-2 text-sm lg:[@media(min-height:740px)]:flex lg:[@media(min-height:740px)]:gap-6">
+          <ul className="grid min-w-30 gap-2 text-sm lg:[@container(min-height:560px)]:flex lg:[@container(min-height:560px)]:gap-6">
             <Source icon={RotateCw} label="Gestur" value={gesture} color="var(--chart-1)" />
             <Source icon={Hand} label="Sentuhan" value={touch} color="var(--chart-2)" />
           </ul>
         </div>
         <Separator />
         {events.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Belum ada kejadian SOS.</p>
+          <EmptyState icon={ShieldCheck} title="Belum ada kejadian SOS" className="py-6">
+            Kejadian dari gelang ini akan muncul di sini.
+          </EmptyState>
         ) : (
           <ul className="divide-y">
             {events.slice(0, MAX).map((e) => (

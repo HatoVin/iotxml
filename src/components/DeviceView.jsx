@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
+import { toast } from 'sonner'
+import DashboardSkeleton from './DashboardSkeleton'
 import ErrorPage from './ErrorPage'
 import { BasePathContext } from '../context/BasePathContext'
 import { useData } from '../context/useData'
@@ -13,14 +15,20 @@ import DevicePage from '../pages/DevicePage'
 // readOnly: tanpa tombol Tanggapi (hanya penanggap yang menanggapi).
 export default function DeviceView({ deviceId, base = '', readOnly = false }) {
   const { user } = useAuth()
-  const { devices, bpmHistoryOf, eventsOf, pendingOf, acknowledge } = useData()
+  const { devices, bpmHistoryOf, eventsOf, pendingOf, acknowledge, loading } = useData()
 
   const device = devices[deviceId]
   const events = eventsOf(deviceId)
   const bpmHistory = bpmHistoryOf(deviceId)
   const ack = readOnly
     ? null
-    : { savingIds: [], acknowledge: (eventId) => acknowledge(deviceId, eventId, user.id) }
+    : {
+        savingIds: [],
+        acknowledge: (eventId) => {
+          acknowledge(deviceId, eventId, user.id)
+          toast.success(`${eventId} ditanggapi`)
+        },
+      }
 
   return (
     <BasePathContext.Provider value={base}>
@@ -28,6 +36,9 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
         <Route
           index
           element={
+            loading ? (
+              <DashboardSkeleton />
+            ) : (
             <DashboardPage
               device={device}
               bpmHistory={bpmHistory}
@@ -35,6 +46,7 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
               pending={pendingOf(deviceId)}
               ack={ack}
             />
+            )
           }
         />
         <Route path="detak-jantung" element={<HeartRatePage bpmHistory={bpmHistory} />} />

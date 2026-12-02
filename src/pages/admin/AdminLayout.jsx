@@ -1,11 +1,15 @@
-import { Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
+import ComingSoon from '../../components/ComingSoon'
 import ErrorPage from '../../components/ErrorPage'
 import DeviceSubtitle from '../../components/DeviceSubtitle'
+import DevicePicker, { ALL } from '../../components/DevicePicker'
 import DeviceView from '../../components/DeviceView'
 import Sidebar from '../../components/Sidebar'
 import { useData } from '../../context/useData'
-import { ADMIN_MENU, MENU } from '../../menu'
+import { useNow } from '../../hooks/useNow'
+import { ADMIN_GROUPS, MENU, itemOf } from '../../menu'
+import { timeAgo } from '../../utils/format'
 import AdminHomePage from './AdminHomePage'
 import AdminSosPage from './AdminSosPage'
 import AdminDevicesPage from './AdminDevicesPage'
@@ -13,40 +17,76 @@ import AdminUsersPage from './AdminUsersPage'
 
 const DETAIL = /^\/admin\/gelang\/([^/]+)(\/[^/]+)?\/?$/
 
+// "6 gelang · Diperbarui 3 detik lalu"
+function FleetSubtitle() {
+  useNow()
+  const { deviceIds, lastUpdated } = useData()
+  return `${deviceIds.length} gelang · Diperbarui ${timeAgo(lastUpdated)}`
+}
+
 // Judul dan tombol kembali; detail gelang punya dua tingkat (gelang → halamannya).
 function describe(pathname, wearerOf, deviceIds) {
   const [, id, sub] = pathname.match(DETAIL) || []
   if (!id) {
     const home = pathname === '/admin'
-    const title = ADMIN_MENU.find((m) => m.to === pathname)?.label || (home ? 'Ringkasan' : 'Tidak ditemukan')
-    return { title, backTo: home ? null : '/admin', fixed: home }
+    const title = itemOf(ADMIN_GROUPS, pathname)?.label || (home ? 'Ringkasan' : 'Tidak ditemukan')
+    return { title, subtitle: <FleetSubtitle />, backTo: home ? null : '/admin', fixed: home }
   }
   if (!deviceIds.includes(id)) return { title: 'Tidak ditemukan', backTo: '/admin' }
   const page = MENU.find((m) => m.to === sub)?.label
   return {
     title: page ? `${page}, ${wearerOf(id)}` : `${wearerOf(id)}, ${id}`,
-    subtitle: deviceIds.includes(id) && <DeviceSubtitle deviceId={id} showDevice={false} />,
+    subtitle: <DeviceSubtitle deviceId={id} showDevice={false} />,
     backTo: sub ? `/admin/gelang/${id}` : '/admin',
     fixed: !sub,
   }
 }
 
 export default function AdminLayout() {
-  const { totalPending, wearerOf, deviceIds } = useData()
+  const { totalPending, wearerOf, deviceIds, allEvents } = useData()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  const waiting = allEvents.filter((e) => !e.acknowledged)
+  const [, detailId, detailSub] = pathname.match(DETAIL) || []
+  const deviceHome = detailId && !detailSub
+  const selected = deviceIds.includes(detailId) ? detailId : ALL
+  const openDevice = (id) => navigate(id === ALL ? '/admin' : `/admin/gelang/${id}`)
 
   return (
     <AppShell
       {...describe(pathname, wearerOf, deviceIds)}
-      bellTo="/admin/sos"
-      pending={totalPending}
-      sidebar={<Sidebar menu={ADMIN_MENU} badgeTo="/admin/sos" pending={totalPending} />}
+      settingsTo="/admin/pengaturan"
+      command={{
+        groups: ADMIN_GROUPS,
+        deviceIds,
+        events: allEvents,
+        onDevice: openDevice,
+        onEvent: (e) => navigate(`/admin/sos?sos=${e.id}`),
+      }}
+      // Admin hanya memantau; tanggapan tetap dari penanggap.
+      alarm={{
+        events: waiting,
+        // Ringkasan sudah menampilkan semua gelang beserta alarmnya; dashboard satu gelang
+        // sudah menampilkan alarm gelang itu di kartu Status SOS.
+        bannerEvents:
+          pathname === '/admin' ? [] : deviceHome ? waiting.filter((e) => e.deviceId !== detailId) : waiting,
+        onAck: null,
+        viewTo: '/admin/sos',
+      }}
+      sidebar={
+        <Sidebar groups={ADMIN_GROUPS} badgeTo="/admin/sos" pending={totalPending}>
+          <DevicePicker deviceIds={deviceIds} selected={selected} onSelect={openDevice} allOption />
+        </Sidebar>
+      }
     >
       <Routes>
         <Route index element={<AdminHomePage />} />
         <Route path="sos" element={<AdminSosPage />} />
         <Route path="perangkat" element={<AdminDevicesPage />} />
         <Route path="pengguna" element={<AdminUsersPage />} />
+        <Route path="pengaturan/*" element={<ComingSoon title="Pengaturan" />} />
+        <Route path="bantuan" element={<ComingSoon title="Pusat Bantuan" />} />
         <Route path="gelang/:deviceId/*" element={<AdminDeviceDetail />} />
         <Route path="*" element={<ErrorPage code={404} embedded />} />
       </Routes>

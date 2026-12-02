@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { Watch } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { toast } from 'sonner'
+import EmptyState from '../../components/EmptyState'
 import PillSelect from '../../components/PillSelect'
 import { useData } from '../../context/useData'
 import { urgencyStyle } from '../../utils/format'
@@ -13,6 +16,9 @@ export default function AdminDevicesPage() {
   return (
     <section className="rounded-xl border bg-card p-5">
       <h2 className="mb-3 text-lg font-medium">{deviceIds.length} gelang</h2>
+      {deviceIds.length === 0 ? (
+        <EmptyState icon={Watch} title="Belum ada gelang">Gelang yang terdaftar akan muncul di sini.</EmptyState>
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm whitespace-nowrap">
           <thead className="text-xs text-muted-foreground">
@@ -31,6 +37,7 @@ export default function AdminDevicesPage() {
           </tbody>
         </table>
       </div>
+      )}
     </section>
   )
 }
@@ -45,6 +52,8 @@ function DeviceRow({ deviceId }) {
 
   function save() {
     assignDevice(deviceId, draft || null)
+    const name = caregivers.find((c) => c.id === draft)?.name
+    toast.success(name ? `${deviceId} kini dipegang ${name}` : `${deviceId} tidak lagi ditugaskan`)
     setDraft(null)
   }
 
