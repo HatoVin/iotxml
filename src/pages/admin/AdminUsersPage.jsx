@@ -1,10 +1,19 @@
-import { UserRound, Watch } from 'lucide-react'
+import { UserRound, Users, Watch } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import EmptyState from '../../components/EmptyState'
 import { useData } from '../../context/useData'
 
 // Daftar penanggap dan gelang yang mereka pegang.
 export default function AdminUsersPage() {
   const { caregivers, pendingOf } = useData()
+
+  if (caregivers.length === 0) {
+    return (
+      <section className="rounded-xl border bg-card">
+        <EmptyState icon={Users} title="Belum ada penanggap aktif">Penanggap yang aktif akan muncul di sini.</EmptyState>
+      </section>
+    )
+  }
 
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

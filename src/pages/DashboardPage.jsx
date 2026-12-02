@@ -9,7 +9,7 @@ import StatusTile from '../components/tiles/StatusTile'
 // Kanan: panel SOS setinggi halaman. Di HP urutannya mengikuti kepentingan.
 export default function DashboardPage({ device, bpmHistory, events, pending, ack }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:h-full lg:min-h-120 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div className="grid gap-3 sm:grid-cols-2 lg:h-full lg:min-h-128 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
       <StatusTile
         device={device}
         pending={pending}

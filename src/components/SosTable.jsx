@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Hand, RotateCw } from 'lucide-react'
+import { Hand, RotateCw, SearchX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AckButton from './AckButton'
+import EmptyState from './EmptyState'
 import PillSelect from './PillSelect'
 import {
   TRIGGER_LABEL,
@@ -110,7 +111,9 @@ export default function SosTable({ events, ack = null, adminDeviceIds = null }) 
       </div>
 
       {rows.length === 0 ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">Tidak ada kejadian SOS di sini.</p>
+        <EmptyState icon={SearchX} title="Tidak ada kejadian SOS">
+          {events.length ? 'Tidak ada yang cocok dengan filter. Coba ubah atau hapus filter.' : 'Belum ada kejadian SOS yang tercatat.'}
+        </EmptyState>
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[720px] text-left text-sm whitespace-nowrap">
