@@ -75,3 +75,10 @@ export const USER_STATUS_LABEL = {
   inactive: 'Nonaktif',
   pending: 'Menunggu persetujuan',
 }
+
+// Tindakan penanggap saat menanggapi SOS
+export const RESPONSE_ACTIONS = {
+  contact: { label: 'Menghubungi pemakai', hint: 'Menelepon atau mengirim pesan ke pemakai / keluarga.' },
+  on_the_way: { label: 'Menuju lokasi', hint: 'Sedang berangkat ke tempat pemakai.' },
+  false_alarm: { label: 'Alarm palsu', hint: 'SOS tidak disengaja. Kejadian langsung ditutup.' },
+}

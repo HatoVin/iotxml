@@ -7,7 +7,8 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
 // Satu langkah simulator (mode demo). Fungsi murni: mengembalikan state dan riwayat BPM baru.
 // Gelang offline tidak berubah. Alarm tidak pernah dimatikan di sini.
-export function tick(store, history, rng, now, intervalMs) {
+// randomSos false = tanpa SOS acak (mis. saat presentasi).
+export function tick(store, history, rng, now, intervalMs, randomSos = true) {
   const devices = { ...store.devices }
   const nextHistory = { ...history }
 
@@ -26,7 +27,7 @@ export function tick(store, history, rng, now, intervalMs) {
 
   let next = { ...store, devices }
 
-  if (rng() < intervalMs / AVG_SOS_EVERY_MS) {
+  if (randomSos && rng() < intervalMs / AVG_SOS_EVERY_MS) {
     const online = Object.keys(devices).filter((id) => devices[id].status === 'ONLINE')
     if (online.length) {
       const deviceId = online[Math.floor(rng() * online.length)]
