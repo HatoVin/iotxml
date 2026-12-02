@@ -1,57 +1,175 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "@fontsource-variable/figtree";
 
-/* Palet: #ebf4dd #90ab8b #5a7863 #3b4953; warna gelap diturunkan dari hue yang sama.
-   Hijau = normal, amber = HIGH, merah = CRITICAL/SOS */
+@custom-variant dark (&:is(.dark *));
+
+/* Tema shadcn/ui: netral dengan aksen hijau. Mode gelap memakai kelas .dark di <html>. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.006 160);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: #486350;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.003 150);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.967 0.003 150);
+  --muted-foreground: oklch(0.5 0.01 160);
+  --accent: oklch(0.96 0.008 150);
+  --accent-foreground: var(--foreground);
+  --destructive: #c81e2d;
+  --border: oklch(0.92 0.004 150);
+  --input: oklch(0.92 0.004 150);
+  --ring: #5a7863;
+  --chart-1: #5a7863;
+  --chart-2: #90ab8b;
+  --chart-out: #d92d3a;
+
+  --sidebar: oklch(0.98 0.003 150);
+  --sidebar-foreground: oklch(0.3 0.008 160);
+  --sidebar-primary: #486350;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.945 0.012 150);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.92 0.004 150);
+  --sidebar-ring: #5a7863;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.16 0.004 160);
+  --foreground: oklch(0.96 0.003 160);
+  --card: oklch(0.185 0.004 160);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.21 0.005 160);
+  --popover-foreground: var(--foreground);
+  --primary: #a3bf9d;
+  --primary-foreground: oklch(0.2 0.01 160);
+  --secondary: oklch(0.26 0.006 160);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.25 0.005 160);
+  --muted-foreground: oklch(0.72 0.01 160);
+  --accent: oklch(0.27 0.008 160);
+  --accent-foreground: var(--foreground);
+  --destructive: #c81e2d;
+  --border: oklch(0.29 0.006 160);
+  --input: oklch(0.33 0.006 160);
+  --ring: #90ab8b;
+  --chart-1: #8fb489;
+  --chart-2: #5a7863;
+  --chart-out: #e0454f;
+
+  --sidebar: oklch(0.135 0.004 160);
+  --sidebar-foreground: oklch(0.88 0.005 160);
+  --sidebar-primary: #a3bf9d;
+  --sidebar-primary-foreground: oklch(0.2 0.01 160);
+  --sidebar-accent: oklch(0.25 0.01 160);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.29 0.006 160);
+  --sidebar-ring: #90ab8b;
+
+  /* Status: teks lebih terang dan tint lebih gelap; warna -solid tidak berubah */
+  --color-ok: #a3c79c;
+  --color-ok-soft: #22301f;
+  --color-high: #f0b35a;
+  --color-high-soft: #38280f;
+  --color-crit: #ff8f95;
+  --color-crit-soft: #451a1e;
+  --color-offline: #b4bcc1;
+  --color-offline-soft: #2b3033;
+
+  /* Palet lama */
+  --color-mint: #26322a;
+  --color-sage: #3a4c40;
+  --color-line: #343a36;
+  --color-ink: #e6eae7;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
 @theme {
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
 
-  --color-forest-950: #3b4953;
-  --color-forest-900: #323e47;
-  --color-forest-800: #4f6a58;
-  --color-fog: #b9cbb4;
-
-  --color-mint: #ebf4dd;
-  --color-sage: #90ab8b;
-  --color-line: #dfe6d6;
-  --color-ink: #26313a;
-  --color-muted: #5a6872;
-
-  --color-leaf: #5a7863;
-  --color-lime: #ebf4dd;
-
+  /* Warna status: hijau = normal, amber = HIGH, merah = CRITICAL/SOS, abu = offline */
   --color-ok: #486350;
   --color-ok-soft: #ebf4dd;
   --color-high: #9a5200;
   --color-high-soft: #fdeed3;
   --color-crit: #c81e2d;
   --color-crit-soft: #fde6e7;
+  --color-crit-solid: #c81e2d; /* latar penuh, teks putih */
+  --color-high-solid: #9a5200;
+  --color-offline: #525b61;
+  --color-offline-soft: #e9ebec;
+
+  /* Palet lama, dipakai halaman yang belum dirombak; dihapus di tahap akhir. */
+  --color-forest-950: #3b4953;
+  --color-forest-900: #323e47;
+  --color-forest-800: #4f6a58;
+  --color-fog: #b9cbb4;
+  --color-mint: #ebf4dd;
+  --color-sage: #90ab8b;
+  --color-line: #dfe6d6;
+  --color-ink: #26313a;
+  --color-leaf: #5a7863;
+  --color-lime: #ebf4dd;
 }
 
-body {
-  min-height: 100vh;
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(80% 80% at 75% 0%, #ebf4dd 0%, transparent 65%),
-    radial-gradient(70% 70% at 100% 100%, #5a7863 0%, transparent 70%),
-    #90ab8b;
-  background-attachment: fixed;
-}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #90ab8b transparent;
-}
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100svh;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-leaf);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  main {
-    scroll-behavior: smooth;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }

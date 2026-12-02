@@ -12,7 +12,15 @@ import {
 import PillSelect from './PillSelect'
 import { BPM_HIGH, BPM_LOW, formatClock, isBpmOut } from '../utils/format'
 
-const COLOR = { normal: '#5a7863', out: '#d92d3a', active: '#26313a', axis: '#5a6872' }
+// Warna dari index.css supaya ikut tema terang/gelap.
+const COLOR = {
+  normal: 'var(--chart-1)',
+  out: 'var(--chart-out)',
+  active: 'var(--foreground)',
+  axis: 'var(--muted-foreground)',
+  grid: 'var(--border)',
+  cursor: 'var(--muted)',
+}
 
 // Satu batang BPM: hijau normal, merah di luar batas, gelap saat disorot.
 function BpmBar({ x, y, width, height, payload, isActive }) {
@@ -43,10 +51,10 @@ export default function BpmChart({ data }) {
   const shown = data.slice(-Number(range))
 
   return (
-    <section id="detak" className="flex h-full flex-col rounded-2xl bg-white p-5">
+    <section id="detak" className="flex h-full flex-col rounded-xl border bg-card p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-medium">Riwayat detak jantung</h2>
-        <div className="flex items-center gap-4 text-xs text-muted">
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
           <Legend color={COLOR.normal} text={`Normal ${BPM_LOW}–${BPM_HIGH}`} />
           <Legend color={COLOR.out} text="Di luar batas" />
           <PillSelect
@@ -64,44 +72,52 @@ export default function BpmChart({ data }) {
 
       <BpmStats values={shown.map((p) => p.bpm)} />
 
-      {shown.length === 0 ? (
-        <p className="grid min-h-64 flex-1 place-items-center text-sm text-muted">
-          Menunggu data BPM dari gelang.
-        </p>
-      ) : (
-        <div className="h-64 lg:h-auto lg:min-h-64 lg:flex-1">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={shown} barCategoryGap="30%" margin={{ top: 8, right: 24, left: -22, bottom: 0 }}>
-              <CartesianGrid stroke="#dfe6d6" vertical={false} />
-              <XAxis
-                dataKey="t"
-                tickFormatter={formatClock}
-                tick={{ fill: COLOR.axis, fontSize: 11 }}
-                tickLine={false}
-                axisLine={false}
-                minTickGap={48}
-              />
-              <YAxis
-                domain={[0, (max) => Math.max(140, max + 10)]}
-                ticks={[0, BPM_LOW, BPM_HIGH, 140]}
-                tick={{ fill: COLOR.axis, fontSize: 11 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <Tooltip content={<BpmTooltip />} cursor={{ fill: '#ebf4dd' }} />
-              <Bar
-                dataKey="bpm"
-                maxBarSize={14}
-                shape={BpmBar}
-                isAnimationActive={false}
-              />
-              <ReferenceLine y={BPM_HIGH} stroke={COLOR.axis} strokeDasharray="3 4" />
-              <ReferenceLine y={BPM_LOW} stroke={COLOR.axis} strokeDasharray="3 4" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
+      <Plot data={shown} className="h-64 lg:h-auto lg:min-h-64 lg:flex-1" />
     </section>
+  )
+}
+
+// Grafik batang dengan garis batas; tingginya ditentukan className.
+function Plot({ data, className }) {
+  if (data.length === 0) {
+    return (
+      <p className={`grid place-items-center text-sm text-muted-foreground ${className}`}>
+        Menunggu data BPM dari gelang.
+      </p>
+    )
+  }
+  return (
+    <div className={className}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} barCategoryGap="30%" margin={{ top: 8, right: 24, left: -22, bottom: 0 }}>
+          <CartesianGrid stroke={COLOR.grid} vertical={false} />
+          <XAxis
+            dataKey="t"
+            tickFormatter={formatClock}
+            tick={{ fill: COLOR.axis, fontSize: 11 }}
+            tickLine={false}
+            axisLine={false}
+            minTickGap={48}
+          />
+          <YAxis
+            domain={[0, (max) => Math.max(140, max + 10)]}
+            ticks={[0, BPM_LOW, BPM_HIGH, 140]}
+            tick={{ fill: COLOR.axis, fontSize: 11 }}
+            tickLine={false}
+            axisLine={false}
+          />
+          <Tooltip content={<BpmTooltip />} cursor={{ fill: COLOR.cursor }} />
+          <Bar
+            dataKey="bpm"
+            maxBarSize={14}
+            shape={BpmBar}
+            isAnimationActive={false}
+          />
+          <ReferenceLine y={BPM_HIGH} stroke={COLOR.axis} strokeDasharray="3 4" />
+          <ReferenceLine y={BPM_LOW} stroke={COLOR.axis} strokeDasharray="3 4" />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   )
 }
 
@@ -109,18 +125,18 @@ export default function BpmChart({ data }) {
 function BpmStats({ values }) {
   const n = values.length
   const stats = [
-    ['Minimum', n ? Math.min(...values) : '--'],
-    ['Maksimum', n ? Math.max(...values) : '--'],
-    ['Rata-rata', n ? Math.round(values.reduce((a, b) => a + b, 0) / n) : '--'],
+    ['Minimum', n ? Math.min(...values) : '—'],
+    ['Maksimum', n ? Math.max(...values) : '—'],
+    ['Rata-rata', n ? Math.round(values.reduce((a, b) => a + b, 0) / n) : '—'],
   ]
   return (
     <dl className="mb-5 flex flex-wrap gap-x-10 gap-y-3">
       {stats.map(([label, value]) => (
         <div key={label}>
-          <dt className="text-sm text-muted">{label}</dt>
+          <dt className="text-sm text-muted-foreground">{label}</dt>
           <dd className="text-3xl font-medium tracking-tight">
             {value}
-            <span className="ml-1 text-base text-muted">BPM</span>
+            <span className="ml-1 text-base text-muted-foreground">BPM</span>
           </dd>
         </div>
       ))}

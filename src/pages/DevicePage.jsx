@@ -53,7 +53,7 @@ export default function DevicePage({ device, events, deviceId }) {
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {groups(device, events, deviceId).map(({ title, rows }) => (
-        <section key={title} className="rounded-2xl bg-white p-5">
+        <section key={title} className="rounded-xl border bg-card p-5">
           <h2 className="mb-2 text-lg font-medium">{title}</h2>
           <dl className="text-sm">
             {rows.map(([label, value]) => (
@@ -61,7 +61,7 @@ export default function DevicePage({ device, events, deviceId }) {
                 key={label}
                 className="flex justify-between gap-4 border-t border-line py-2.5 first:border-0"
               >
-                <dt className="text-muted">{label}</dt>
+                <dt className="text-muted-foreground">{label}</dt>
                 <dd className="text-right font-medium tabular-nums">{value}</dd>
               </div>
             ))}
