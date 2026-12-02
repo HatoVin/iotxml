@@ -1,67 +1,282 @@
-import { useState } from 'react'
-import {
-  dummyBpmHistoryByDevice,
-  dummyDeviceMeta,
-  dummyDevices,
-  dummySosEventsByDevice,
-  dummyUsers,
-} from '../data/dummy'
+import { useEffect, useMemo, useState } from 'react'
+import { createBpmHistory, createMockState } from '../data/mock'
+import { MAX_POINTS, tick } from '../data/simulator'
+import { clearStore, loadStore, saveStore } from '../data/storage'
+import { eventStatus, isEventOpen } from '../utils/status'
 import { DataContext } from './useData'
 
-// State bersama untuk semua peran. Tahap ini hanya data contoh: tidak ada baca/tulis Firebase,
-// dan perubahan (tanggapan, penugasan) hilang saat halaman di-refresh.
+// Sumber data tunggal untuk semua halaman. Dua mode lewat VITE_DATA_MODE:
+//   demo     → data contoh + simulator, semua perubahan disimpan di localStorage
+//   firebase → membaca devices/<id> dan sos_events/<id> (hanya baca); perubahan pengguna
+//              (tanggapan, catatan, pengguna, pesan) disimpan di localStorage sebagai lapisan.
+const DATA_MODE = import.meta.env.VITE_DATA_MODE === 'firebase' ? 'firebase' : 'demo'
+const DEMO = DATA_MODE === 'demo'
+const KEY = DEMO ? 'sos-demo-data-v1' : 'sos-fb-overlay-v1'
+
+function initialStore() {
+  const saved = loadStore(KEY, DEMO ? ['devices', 'eventsByDevice'] : ['eventPatches'])
+  if (saved) return saved
+  const mock = createMockState()
+  if (DEMO) return mock
+  // Firebase: kondisi gelang dan kejadian datang dari Firebase, bukan dari data contoh.
+  const { devices: _d, eventsByDevice: _e, nextSeq: _n, ...rest } = mock
+  return { ...rest, eventPatches: {} }
+}
+
+// Mode firebase: gelang yang belum mengirim data tampil offline abu-abu ("Tidak diketahui").
+const NO_DATA = {
+  status: 'OFFLINE',
+  last_seen_ms: 0,
+  battery_pct: null,
+  bpm: 0,
+  bpm_valid: false,
+  sos_active: false,
+  urgency: 'NORMAL',
+  model_version: null,
+}
+
+const historyFrom = (devices) =>
+  Object.fromEntries(
+    Object.entries(devices).map(([id, d]) => [id, createBpmHistory(id, d, Date.now())]),
+  )
+
+// Event lama tanpa trigger_source dianggap gesture; acknowledged selalu sejalan dengan status.
+const normalizeEvent = (e) => ({
+  ...e,
+  trigger_source: e.trigger_source || 'gesture',
+  status: eventStatus(e),
+})
+
 export function DataProvider({ children }) {
-  const [eventsByDevice, setEventsByDevice] = useState(dummySosEventsByDevice)
-  const [users, setUsers] = useState(dummyUsers)
+  // store disimpan ke localStorage; history (riwayat BPM) tidak. Disatukan dalam satu state
+  // supaya langkah simulator dan aksi pengguna tidak saling menimpa.
+  const [state, setState] = useState(() => {
+    const store = initialStore()
+    return { store, history: DEMO ? historyFrom(store.devices) : {} }
+  })
+  const { store, history } = state
+  const setStore = (fn) => setState((st) => ({ ...st, store: fn(st.store) }))
+  const [remote, setRemote] = useState({ devices: {}, eventsByDevice: {} })
+  const [connection, setConnection] = useState(DEMO ? 'demo' : 'connecting')
+  const [connectionError, setConnectionError] = useState(null)
+
+  const deviceIds = useMemo(() => Object.keys(store.deviceMeta).sort(), [store.deviceMeta])
+  const { simRunning, simIntervalMs } = store.settings
+
+  useEffect(() => saveStore(KEY, store), [store])
+
+  // Simulator mode demo
+  useEffect(() => {
+    if (!DEMO || !simRunning) return
+    const timer = setInterval(() => {
+      setState((st) => tick(st.store, st.history, Math.random, Date.now(), simIntervalMs))
+    }, simIntervalMs)
+    return () => clearInterval(timer)
+  }, [simRunning, simIntervalMs])
+
+  // Mode firebase: berlangganan (hanya baca)
+  const idsKey = deviceIds.join(',')
+  useEffect(() => {
+    if (DEMO) return
+    let stop = () => {}
+    let cancelled = false
+    import('../data/firebaseSource').then(({ subscribe }) => {
+      if (cancelled) return
+      stop = subscribe(idsKey.split(',').filter(Boolean), {
+        onDevice: (id, data) => {
+          setConnection('connected')
+          setRemote((r) => ({ ...r, devices: { ...r.devices, [id]: data } }))
+          if (data?.bpm_valid && data.bpm > 0) {
+            setState((st) => ({
+              ...st,
+              history: {
+                ...st.history,
+                [id]: [...(st.history[id] || []), { t: data.last_seen_ms || Date.now(), bpm: data.bpm }].slice(-MAX_POINTS),
+              },
+            }))
+          }
+        },
+        onEvents: (id, events) =>
+          setRemote((r) => ({ ...r, eventsByDevice: { ...r.eventsByDevice, [id]: events } })),
+        onError: (message) => {
+          setConnection('error')
+          setConnectionError(message)
+        },
+      })
+    })
+    return () => {
+      cancelled = true
+      stop()
+    }
+  }, [idsKey])
+
+  // ---- Data efektif ----
+  const devices = DEMO
+    ? store.devices
+    : Object.fromEntries(deviceIds.map((id) => [id, remote.devices[id] ?? NO_DATA]))
+
+  const eventsByDevice = useMemo(() => {
+    if (DEMO) return store.eventsByDevice
+    const merged = {}
+    for (const id of deviceIds) {
+      const patches = store.eventPatches[id] || {}
+      merged[id] = Object.fromEntries(
+        Object.entries(remote.eventsByDevice[id] || {}).map(([eid, e]) => [eid, { ...e, ...patches[eid] }]),
+      )
+    }
+    return merged
+  }, [store.eventsByDevice, store.eventPatches, remote.eventsByDevice, deviceIds])
+
+  const change = setStore
+
+  // ---- Aksi (semua tersimpan di localStorage) ----
+  function updateEvent(deviceId, eventId, patch) {
+    const full = { ...patch }
+    if (full.status) full.acknowledged = full.status !== 'triggered'
+    change((s) => {
+      if (!DEMO) {
+        const prev = s.eventPatches[deviceId] || {}
+        return {
+          ...s,
+          eventPatches: { ...s.eventPatches, [deviceId]: { ...prev, [eventId]: { ...prev[eventId], ...full } } },
+        }
+      }
+      const events = { ...s.eventsByDevice[deviceId], [eventId]: { ...s.eventsByDevice[deviceId][eventId], ...full } }
+      // Alarm gelang padam hanya kalau semua kejadiannya sudah selesai / alarm palsu.
+      const stillOpen = Object.values(events).some(isEventOpen)
+      const device = s.devices[deviceId]
+      return {
+        ...s,
+        eventsByDevice: { ...s.eventsByDevice, [deviceId]: events },
+        devices: stillOpen || !device
+          ? s.devices
+          : { ...s.devices, [deviceId]: { ...device, sos_active: false, urgency: 'NORMAL' } },
+      }
+    })
+  }
 
   function acknowledge(deviceId, eventId, userId) {
-    setEventsByDevice((all) => ({
-      ...all,
-      [deviceId]: {
-        ...all[deviceId],
-        [eventId]: {
-          ...all[deviceId][eventId],
-          acknowledged: true,
-          acknowledged_by: userId,
-          acknowledged_at_ms: Date.now(),
-        },
-      },
-    }))
+    updateEvent(deviceId, eventId, {
+      status: 'acknowledged',
+      acknowledged_by: userId,
+      acknowledged_at_ms: Date.now(),
+    })
   }
 
   // Satu gelang dipegang satu penanggap; userId null = belum ditugaskan.
   function assignDevice(deviceId, userId) {
-    setUsers((all) =>
-      all.map((u) => {
+    change((s) => ({
+      ...s,
+      users: s.users.map((u) => {
         const others = u.device_ids.filter((id) => id !== deviceId)
         return { ...u, device_ids: u.id === userId ? [...others, deviceId].sort() : others }
       }),
-    )
+    }))
   }
 
-  const deviceIds = Object.keys(dummyDevices)
+  const upsertUser = (user) =>
+    change((s) => {
+      const exists = s.users.some((u) => u.id === user.id)
+      const id = user.id || `user-${Date.now().toString(36)}`
+      return {
+        ...s,
+        users: exists
+          ? s.users.map((u) => (u.id === user.id ? { ...u, ...user } : u))
+          : [...s.users, { device_ids: [], created_at_ms: Date.now(), ...user, id }],
+      }
+    })
+
+  const removeUser = (userId) => change((s) => ({ ...s, users: s.users.filter((u) => u.id !== userId) }))
+
+  const setDeviceMeta = (deviceId, meta) =>
+    change((s) => ({ ...s, deviceMeta: { ...s.deviceMeta, [deviceId]: { ...s.deviceMeta[deviceId], ...meta } } }))
+
+  const markNotificationRead = (id) =>
+    change((s) => ({
+      ...s,
+      notifications: s.notifications.map((n) => (id === 'all' || n.id === id ? { ...n, read: true } : n)),
+    }))
+
+  const sendMessage = (convId, text, userId) =>
+    change((s) => ({
+      ...s,
+      conversations: s.conversations.map((c) =>
+        c.id === convId
+          ? {
+              ...c,
+              messages: [...c.messages, { id: `m${Date.now()}`, from: userId, text, ts: Date.now() }],
+              read_by: [userId],
+            }
+          : c,
+      ),
+    }))
+
+  const setIntegration = (id, connected) =>
+    change((s) => ({
+      ...s,
+      integrations: s.integrations.map((i) => (i.id === id ? { ...i, connected } : i)),
+    }))
+
+  const setSettings = (patch) => change((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
+
+  function resetDemoData() {
+    clearStore(KEY)
+    const fresh = initialStore()
+    setState({ store: fresh, history: DEMO ? historyFrom(fresh.devices) : {} })
+  }
+
+  // ---- Turunan ----
+  const users = store.users
   const eventsOf = (deviceId) =>
     Object.entries(eventsByDevice[deviceId] || {})
-      .map(([id, e]) => ({ id, deviceId, ...e }))
+      .map(([id, e]) => ({ id, deviceId, ...normalizeEvent(e) }))
       .sort((a, b) => b.timestamp_ms - a.timestamp_ms)
   const pendingOf = (deviceId) => eventsOf(deviceId).filter((e) => !e.acknowledged).length
+  const allEvents = deviceIds.flatMap(eventsOf).sort((a, b) => b.timestamp_ms - a.timestamp_ms)
 
   const value = {
+    mode: DATA_MODE,
+    connection,
+    connectionError,
     deviceIds,
-    devices: dummyDevices,
+    devices,
+    deviceMeta: store.deviceMeta,
     users,
-    caregivers: users.filter((u) => u.role === 'caregiver'),
-    wearerOf: (deviceId) => dummyDeviceMeta[deviceId]?.wearer_name || '-',
-    bpmHistoryOf: (deviceId) => dummyBpmHistoryByDevice[deviceId] || [],
+    // Penanggap yang bisa ditugaskan: hanya yang aktif
+    caregivers: users.filter((u) => u.role === 'caregiver' && u.status === 'active'),
+    wearerOf: (deviceId) => store.deviceMeta[deviceId]?.wearer_name || '-',
+    bpmHistoryOf: (deviceId) => history[deviceId] || [],
     eventsOf,
     pendingOf,
-    allEvents: deviceIds.flatMap(eventsOf).sort((a, b) => b.timestamp_ms - a.timestamp_ms),
-    totalPending: deviceIds.reduce((sum, id) => sum + pendingOf(id), 0),
+    allEvents,
+    totalPending: allEvents.filter((e) => !e.acknowledged).length,
     userName: (userId) => users.find((u) => u.id === userId)?.name || '-',
     devicesOf: (userId) => users.find((u) => u.id === userId)?.device_ids || [],
     caregiverOf: (deviceId) => users.find((u) => u.device_ids.includes(deviceId)) || null,
+    notifications: store.notifications,
+    conversations: store.conversations,
+    integrations: store.integrations.map((i) =>
+      i.id === 'firebase' ? { ...i, connected: connection === 'connected', status: connection } : i,
+    ),
+    settings: store.settings,
+    simulator: {
+      available: DEMO,
+      running: DEMO && simRunning,
+      intervalMs: simIntervalMs,
+      setRunning: (running) => setSettings({ simRunning: running }),
+      setIntervalMs: (ms) => setSettings({ simIntervalMs: Math.max(500, ms) }),
+    },
     acknowledge,
+    updateEvent,
     assignDevice,
+    upsertUser,
+    removeUser,
+    setDeviceMeta,
+    markNotificationRead,
+    sendMessage,
+    setIntegration,
+    setSettings,
+    resetDemoData,
   }
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

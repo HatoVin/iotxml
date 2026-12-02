@@ -41,7 +41,7 @@ function DeviceRow({ deviceId }) {
   const device = devices[deviceId]
   const caregiver = caregiverOf(deviceId)
   const u = urgencyStyle(device.urgency)
-  const low = device.battery_pct < 20
+  const low = device.battery_pct != null && device.battery_pct < 20
 
   function save() {
     assignDevice(deviceId, draft || null)
@@ -58,7 +58,7 @@ function DeviceRow({ deviceId }) {
       <td className="pr-4">{wearerOf(deviceId)}</td>
       <td className="pr-4">{device.status === 'ONLINE' ? 'Online' : 'Offline'}</td>
       <td className={`pr-4 tabular-nums ${low ? 'font-medium text-crit' : ''}`}>
-        {device.battery_pct}%{low && ', lemah'}
+        {device.battery_pct == null ? '—' : `${device.battery_pct}%`}{low && ', lemah'}
       </td>
       <td className="pr-4">
         <span className={`rounded-lg px-2.5 py-1 text-xs font-medium ${u.pill}`}>{u.label}</span>

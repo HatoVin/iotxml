@@ -1,0 +1,86 @@
+// (usulan) users/<userId>. Penugasan gelang hanya disimpan di device_ids.
+// status: active (Aktif) | invited (Diundang) | inactive (Nonaktif) | pending (Menunggu persetujuan)
+// Username admin, penanggap, dan penanggap2 dipakai untuk login demo (Tahap 2).
+export const createUsers = (now) => [
+  {
+    id: 'user-admin',
+    username: 'admin',
+    name: 'Admin Posko',
+    email: 'admin@example.com',
+    phone: '0812-0000-0001',
+    role: 'admin',
+    status: 'active',
+    device_ids: [],
+    created_at_ms: now - 60 * 86400000,
+  },
+  {
+    id: 'user-dapin',
+    username: 'penanggap',
+    name: 'Dapin',
+    email: 'dapin@example.com',
+    phone: '0812-0000-0002',
+    role: 'caregiver',
+    status: 'active',
+    device_ids: ['wristband-01', 'wristband-02'],
+    created_at_ms: now - 45 * 86400000,
+  },
+  {
+    id: 'user-rani',
+    username: 'penanggap2',
+    name: 'Rani',
+    email: 'rani@example.com',
+    phone: '0812-0000-0003',
+    role: 'caregiver',
+    status: 'active',
+    device_ids: ['wristband-03'],
+    created_at_ms: now - 40 * 86400000,
+  },
+  {
+    id: 'user-bagas',
+    username: 'bagas',
+    name: 'Bagas',
+    email: 'bagas@example.com',
+    phone: '0812-0000-0004',
+    role: 'caregiver',
+    status: 'active',
+    device_ids: ['wristband-04', 'wristband-05'],
+    created_at_ms: now - 30 * 86400000,
+  },
+  {
+    id: 'user-sinta',
+    username: 'sinta',
+    name: 'Sinta',
+    email: 'sinta@example.com',
+    phone: '0812-0000-0005',
+    role: 'caregiver',
+    status: 'invited',
+    device_ids: [],
+    created_at_ms: now - 2 * 86400000,
+  },
+  {
+    id: 'user-yoga',
+    username: 'yoga',
+    name: 'Yoga',
+    email: 'yoga@example.com',
+    phone: '0812-0000-0006',
+    role: 'caregiver',
+    status: 'inactive',
+    device_ids: [],
+    created_at_ms: now - 50 * 86400000,
+  },
+  // Pendaftar lewat /daftar: belum dihitung sebagai penanggap sampai disetujui admin.
+  {
+    id: 'user-fajar',
+    username: 'fajar',
+    name: 'Fajar',
+    email: 'fajar@example.com',
+    phone: '0812-0000-0007',
+    role: 'caregiver',
+    status: 'pending',
+    device_ids: [],
+    created_at_ms: now - 5 * 3600000,
+  },
+]
+
+// Untuk sesi demo yang belum memakai provider (services/auth.js).
+export const demoUsers = createUsers(0)
