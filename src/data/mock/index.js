@@ -1,0 +1,28 @@
+import { createConversations } from './chats'
+import { createDeviceMeta, createDevices } from './devices'
+import { createEvents } from './events'
+import { createIntegrations } from './integrations'
+import { createNotifications } from './notifications'
+import { createUsers } from './users'
+
+export const STORE_VERSION = 1
+
+// Seluruh state awal mode demo. Waktu dihitung mundur dari `now`.
+export function createMockState(now = Date.now()) {
+  const { eventsByDevice, nextSeq } = createEvents(now)
+  return {
+    version: STORE_VERSION,
+    devices: createDevices(now),
+    deviceMeta: createDeviceMeta(),
+    eventsByDevice,
+    nextSeq,
+    users: createUsers(now),
+    notifications: createNotifications(now),
+    conversations: createConversations(now),
+    integrations: createIntegrations(),
+    settings: { simRunning: true, simIntervalMs: 2000 },
+  }
+}
+
+export { createBpmHistory, BASE_BPM } from './devices'
+export { newSimulatedEvent } from './events'

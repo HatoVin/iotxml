@@ -61,3 +61,17 @@ export function timeAgo(ms) {
 }
 
 export const formatBpm = (bpm, valid) => (valid && bpm > 0 ? `${bpm}` : '—')
+
+export const EVENT_STATUS_LABEL = {
+  triggered: 'Terpicu',
+  acknowledged: 'Ditanggapi',
+  resolved: 'Selesai',
+  false_alarm: 'Alarm palsu',
+}
+
+export const USER_STATUS_LABEL = {
+  active: 'Aktif',
+  invited: 'Diundang',
+  inactive: 'Nonaktif',
+  pending: 'Menunggu persetujuan',
+}

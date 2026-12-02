@@ -3,7 +3,7 @@
 //   signInAs     → signInWithEmailAndPassword + baca users/<uid>
 //   signOut      → signOut(auth)
 //   onAuthChange → onAuthStateChanged(auth, ...)
-import { dummyUsers } from '../data/dummy'
+import { demoUsers as dummyUsers } from '../data/mock/users'
 
 const KEY = 'sos-demo-user'
 const listeners = new Set()

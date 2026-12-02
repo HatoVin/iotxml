@@ -30,3 +30,10 @@ export const lastGesture = (events) =>
   events.find((e) => e.trigger_source === 'gesture' && e.inference_ms != null)
 
 export const lastInferenceMs = (events) => lastGesture(events)?.inference_ms
+
+// Status kejadian SOS. Data Firebase belum punya field status, jadi diturunkan dari acknowledged.
+// triggered (Terpicu) | acknowledged (Ditanggapi) | resolved (Selesai) | false_alarm (Alarm palsu)
+export const eventStatus = (e) => e.status || (e.acknowledged ? 'acknowledged' : 'triggered')
+
+// Kejadian masih terbuka (alarm belum boleh padam) selama belum selesai atau alarm palsu.
+export const isEventOpen = (e) => ['triggered', 'acknowledged'].includes(eventStatus(e))

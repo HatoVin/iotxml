@@ -10,11 +10,11 @@ import { formatBpm, timeAgo, urgencyStyle } from '../utils/format'
 import { cardTone, sosState } from '../utils/status'
 
 function statusLine(device, pending) {
-  const stale = device.status !== 'ONLINE' ? ', data terakhir sebelum offline' : ''
+  const stale = device.status !== 'ONLINE' ? ', data terakhir' : ''
   if (device.sos_active) return (pending ? 'SOS belum ditanggapi' : 'SOS sudah ditanggapi') + stale
-  if (pending) return `${pending} SOS belum ditanggapi${stale}`
+  if (pending) return `${pending} SOS menunggu${stale}`
   if (device.status !== 'ONLINE') return `Terakhir terlihat ${timeAgo(device.last_seen_ms)}`
-  if (device.battery_pct < 20) return 'Baterai lemah, perlu diisi daya'
+  if (device.battery_pct != null && device.battery_pct < 20) return 'Baterai lemah, perlu diisi daya'
   return `Diperbarui ${timeAgo(device.last_seen_ms)}`
 }
 
@@ -25,7 +25,7 @@ export default function DeviceCard({ deviceId }) {
   const device = devices[deviceId]
   const pending = pendingOf(deviceId)
   const online = device.status === 'ONLINE'
-  const low = device.battery_pct < 20
+  const low = device.battery_pct != null && device.battery_pct < 20
 
   const state = sosState(device, pending)
   const unknown = state.tone === 'neutral'
@@ -54,7 +54,7 @@ export default function DeviceCard({ deviceId }) {
         />
         <Field
           label="Baterai"
-          value={low ? <Badge variant="high">{device.battery_pct}%</Badge> : `${device.battery_pct}%`}
+          value={low ? <Badge variant="high">{device.battery_pct}%</Badge> : device.battery_pct == null ? '—' : `${device.battery_pct}%`}
           solid={surface.solid}
         />
         <Field label="Urgensi" value={urgencyStyle(device.urgency).label} solid={surface.solid} />

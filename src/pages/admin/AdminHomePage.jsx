@@ -7,9 +7,9 @@ import { useData } from '../../context/useData'
 export default function AdminHomePage() {
   const { deviceIds, devices, totalPending } = useData()
   const count = (fn) => deviceIds.filter((id) => fn(devices[id])).length
-  const online = count((d) => d.status === 'ONLINE')
+  const online = count((d) => d?.status === 'ONLINE')
   const offline = deviceIds.length - online
-  const active = count((d) => d.sos_active)
+  const active = count((d) => d?.sos_active)
 
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-[480px]">
@@ -47,7 +47,7 @@ export default function AdminHomePage() {
         />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:auto-rows-[minmax(10rem,1fr)] lg:overflow-y-auto">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 lg:min-h-0 lg:flex-1 lg:auto-rows-[minmax(10rem,1fr)] lg:overflow-y-auto">
         {deviceIds.map((id) => (
           <DeviceCard key={id} deviceId={id} />
         ))}
