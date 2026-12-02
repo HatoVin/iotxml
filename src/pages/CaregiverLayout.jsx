@@ -1,7 +1,6 @@
 import { Watch } from 'lucide-react'
 import { useState } from 'react'
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
 import ComingSoon from '../components/ComingSoon'
 import DeviceSubtitle from '../components/DeviceSubtitle'
@@ -9,39 +8,60 @@ import DevicePicker from '../components/DevicePicker'
 import DeviceView from '../components/DeviceView'
 import EmptyState from '../components/EmptyState'
 import Sidebar from '../components/Sidebar'
+import RespondProvider from '../components/sos/RespondProvider'
+import { useRespond } from '../components/sos/useRespond'
 import { useAuth } from '../context/useAuth'
 import { useData } from '../context/useData'
 import { CAREGIVER_GROUPS, itemOf } from '../menu'
+import { conversationsFor, isUnread } from '../utils/scope'
+import MessagesPage from './MessagesPage'
+import MyDeviceDetailPage from './MyDeviceDetailPage'
+import MyDevicesPage from './MyDevicesPage'
+import SosHistoryPage from './SosHistoryPage'
+
+const DEVICE_DETAIL = /^\/gelang-saya\/([^/]+)\/?$/
+const sosLink = (id) => `/riwayat-sos?sos=${id}`
 
 // Tampilan penanggap: hanya gelang yang ditugaskan kepadanya.
 export default function CaregiverLayout() {
+  return (
+    <RespondProvider>
+      <CaregiverShell />
+    </RespondProvider>
+  )
+}
+
+function CaregiverShell() {
   const { user } = useAuth()
-  const { devicesOf, pendingOf, eventsOf, acknowledge } = useData()
+  const { devicesOf, eventsOf, conversations, wearerOf } = useData()
+  const { respond } = useRespond()
   const { pathname } = useLocation()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const [picked, setPicked] = useState(null)
 
   const deviceIds = devicesOf(user.id)
   const deviceId = deviceIds.includes(picked) ? picked : deviceIds[0]
-  const pending = deviceId ? pendingOf(deviceId) : 0
   const home = pathname === '/'
+  const detailId = pathname.match(DEVICE_DETAIL)?.[1]
 
-  // Semua kejadian di gelang yang dipegang (untuk banner alarm dan pencarian).
+  // Semua kejadian di gelang yang dipegang (riwayat, banner alarm, pencarian).
   const events = deviceIds.flatMap(eventsOf).sort((a, b) => b.timestamp_ms - a.timestamp_ms)
   const waiting = events.filter((e) => !e.acknowledged)
+  const unreadChats = conversationsFor(user, conversations).filter((c) => isUnread(c, user.id)).length
 
-  function ackEvent(e) {
-    acknowledge(e.deviceId, e.id, user.id)
-    toast.success(`${e.id} ditanggapi`)
-  }
+  const title = detailId && deviceIds.includes(detailId)
+    ? `${wearerOf(detailId)}, ${detailId}`
+    : itemOf(CAREGIVER_GROUPS, pathname)?.label || (home ? 'Dashboard' : 'Tidak ditemukan')
 
   return (
     <AppShell
-      title={itemOf(CAREGIVER_GROUPS, pathname)?.label || (home ? 'Dashboard' : 'Tidak ditemukan')}
-      subtitle={deviceId && <DeviceSubtitle deviceId={deviceId} />}
-      backTo={home ? null : '/'}
+      title={title}
+      subtitle={home && deviceId ? <DeviceSubtitle deviceId={deviceId} /> : detailId && deviceIds.includes(detailId) ? <DeviceSubtitle deviceId={detailId} showDevice={false} /> : null}
+      backTo={home ? null : detailId ? '/gelang-saya' : '/'}
       settingsTo="/pengaturan"
-      fixed={home}
+      // Dashboard tanpa scroll, kecuali tab Notifikasi yang bisa panjang.
+      fixed={home && params.get('tab') !== 'notifikasi'}
       command={{
         groups: CAREGIVER_GROUPS,
         deviceIds,
@@ -50,24 +70,35 @@ export default function CaregiverLayout() {
           setPicked(id)
           navigate('/')
         },
-        onEvent: (e) => {
-          setPicked(e.deviceId)
-          navigate(`/riwayat-sos?sos=${e.id}`)
-        },
+        onEvent: (e) => navigate(sosLink(e.id)),
       }}
       alarm={{
         events: waiting,
         // Di Dashboard, alarm gelang yang sedang dilihat sudah tampil besar di kartu Status SOS.
         bannerEvents: home ? waiting.filter((e) => e.deviceId !== deviceId) : waiting,
-        onAck: ackEvent,
+        onAck: respond,
       }}
       sidebar={
-        <Sidebar groups={CAREGIVER_GROUPS} badgeTo="/riwayat-sos" pending={pending}>
+        <Sidebar
+          groups={CAREGIVER_GROUPS}
+          badges={{
+            '/riwayat-sos': { count: waiting.length, hint: 'belum ditanggapi', alert: true },
+            '/pesan': { count: unreadChats, hint: 'percakapan belum dibaca' },
+          }}
+        >
           <DevicePicker deviceIds={deviceIds} selected={deviceId} onSelect={setPicked} />
         </Sidebar>
       }
     >
       <Routes>
+        <Route path="riwayat-sos" element={<SosHistoryPage events={events} deviceIds={deviceIds} />} />
+        <Route path="gelang-saya" element={<MyDevicesPage deviceIds={deviceIds} />} />
+        <Route path="gelang-saya/:deviceId" element={<MyDeviceDetailPage deviceIds={deviceIds} />} />
+        <Route path="pesan" element={<MessagesPage sosLink={sosLink} />} />
+        {/* Halaman lama: detak jantung & orientasi kini di tab Analitik, perangkat di Gelang Saya */}
+        <Route path="detak-jantung" element={<Navigate to="/?tab=analitik" replace />} />
+        <Route path="orientasi" element={<Navigate to="/?tab=analitik" replace />} />
+        <Route path="perangkat" element={<Navigate to={deviceId ? `/gelang-saya/${deviceId}` : '/gelang-saya'} replace />} />
         <Route path="pengaturan/*" element={<ComingSoon title="Pengaturan" />} />
         <Route path="bantuan" element={<ComingSoon title="Pusat Bantuan" />} />
         <Route

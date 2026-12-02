@@ -19,7 +19,8 @@ function statusLine(device, pending) {
 }
 
 // Kartu satu gelang di ringkasan admin; warnanya mengikuti urgensi.
-export default function DeviceCard({ deviceId }) {
+// to: tujuan saat kartu diklik (admin: detail gelang; penanggap: Gelang Saya).
+export default function DeviceCard({ deviceId, to = `/admin/gelang/${deviceId}` }) {
   useNow()
   const { devices, pendingOf, wearerOf } = useData()
   const device = devices[deviceId]
@@ -33,7 +34,7 @@ export default function DeviceCard({ deviceId }) {
 
   return (
     <Tile
-      to={`/admin/gelang/${deviceId}`}
+      to={to}
       icon={device.sos_active ? Siren : Watch}
       label={`${wearerOf(deviceId)}, ${deviceId}`}
       action={<StatusBadge urgency={device.urgency} offline={unknown} />}

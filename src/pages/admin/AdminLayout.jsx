@@ -75,7 +75,10 @@ export default function AdminLayout() {
         viewTo: '/admin/sos',
       }}
       sidebar={
-        <Sidebar groups={ADMIN_GROUPS} badgeTo="/admin/sos" pending={totalPending}>
+        <Sidebar
+          groups={ADMIN_GROUPS}
+          badges={{ '/admin/sos': { count: totalPending, hint: 'belum ditanggapi', alert: true } }}
+        >
           <DevicePicker deviceIds={deviceIds} selected={selected} onSelect={openDevice} allOption />
         </Sidebar>
       }

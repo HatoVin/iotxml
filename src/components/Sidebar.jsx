@@ -29,7 +29,8 @@ function activeTo(groups, pathname) {
 // Menu samping kedua peran, dikelompokkan (Umum, Halaman, Lainnya).
 // Bisa diciutkan jadi ikon; di HP menjadi panel geser.
 // children: pemilih gelang di bawah logo.
-export default function Sidebar({ groups, badgeTo, pending, children }) {
+// badges: { '/riwayat-sos': { count, hint, alert } } angka di samping menu.
+export default function Sidebar({ groups, badges = {}, children }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
@@ -71,7 +72,7 @@ export default function Sidebar({ groups, badgeTo, pending, children }) {
                       key={item.to}
                       {...item}
                       active={item.to === active}
-                      count={item.to === badgeTo ? pending : 0}
+                      badge={badges[item.to]}
                       onClick={() => setOpenMobile(false)}
                     />
                   ))}
@@ -90,13 +91,18 @@ export default function Sidebar({ groups, badgeTo, pending, children }) {
   )
 }
 
-function MenuItem({ icon: Icon, label, to, active, count, onClick }) {
+function MenuItem({ icon: Icon, label, to, active, badge, onClick }) {
+  const count = badge?.count || 0
+  // Merah hanya untuk alarm (SOS); angka lain (mis. pesan) memakai warna utama.
+  const tone = badge?.alert
+    ? 'bg-crit-solid text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white'
+    : 'bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-[active=true]/menu-button:text-primary-foreground'
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         asChild
         isActive={active}
-        tooltip={count > 0 ? `${label}, ${count} belum ditanggapi` : label}
+        tooltip={count > 0 ? `${label}, ${count} ${badge.hint}` : label}
       >
         <Link to={to} aria-current={active ? 'page' : undefined} onClick={onClick}>
           <Icon />
@@ -105,11 +111,11 @@ function MenuItem({ icon: Icon, label, to, active, count, onClick }) {
       </SidebarMenuButton>
       {count > 0 && (
         <>
-          <SidebarMenuBadge className="bg-crit-solid text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white">
+          <SidebarMenuBadge className={tone}>
             {count}
           </SidebarMenuBadge>
           {/* Pengganti angka saat sidebar diciutkan */}
-          <span className="pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full bg-crit-solid group-data-[collapsible=icon]:block" />
+          <span className={`pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full group-data-[collapsible=icon]:block ${badge.alert ? 'bg-crit-solid' : 'bg-primary'}`} />
         </>
       )}
     </SidebarMenuItem>

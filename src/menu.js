@@ -3,6 +3,7 @@ import {
   HeartPulse,
   LayoutGrid,
   LifeBuoy,
+  MessagesSquare,
   ScrollText,
   Settings,
   Siren,
@@ -21,10 +22,18 @@ export const MENU = [
 
 const page = (to) => MENU.find((m) => m.to === to)
 
-// Grup sidebar penanggap: Umum, Halaman, Lainnya.
+// Grup sidebar penanggap. Detak jantung & orientasi kini ada di tab Analitik Dashboard,
+// info perangkat di Gelang Saya.
 export const CAREGIVER_GROUPS = [
-  { label: 'Umum', items: [page('/'), page('/riwayat-sos')] },
-  { label: 'Halaman', items: [page('/detak-jantung'), page('/orientasi'), page('/perangkat')] },
+  {
+    label: 'Umum',
+    items: [
+      page('/'),
+      page('/riwayat-sos'),
+      { icon: Watch, label: 'Gelang Saya', to: '/gelang-saya', nested: true },
+      { icon: MessagesSquare, label: 'Pesan', to: '/pesan' },
+    ],
+  },
   {
     label: 'Lainnya',
     items: [

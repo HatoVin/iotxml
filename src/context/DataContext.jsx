@@ -62,6 +62,7 @@ export function DataProvider({ children }) {
 
   const deviceIds = useMemo(() => Object.keys(store.deviceMeta).sort(), [store.deviceMeta])
   const { simRunning, simIntervalMs } = store.settings
+  const randomSos = store.settings.simRandomSos !== false
 
   useEffect(() => saveStore(KEY, store), [store])
 
@@ -69,10 +70,10 @@ export function DataProvider({ children }) {
   useEffect(() => {
     if (!DEMO || !simRunning) return
     const timer = setInterval(() => {
-      setState((st) => tick(st.store, st.history, Math.random, Date.now(), simIntervalMs))
+      setState((st) => tick(st.store, st.history, Math.random, Date.now(), simIntervalMs, randomSos))
     }, simIntervalMs)
     return () => clearInterval(timer)
-  }, [simRunning, simIntervalMs])
+  }, [simRunning, simIntervalMs, randomSos])
 
   // Mode firebase: berlangganan (hanya baca)
   const idsKey = deviceIds.join(',')
@@ -191,10 +192,21 @@ export function DataProvider({ children }) {
   const setDeviceMeta = (deviceId, meta) =>
     change((s) => ({ ...s, deviceMeta: { ...s.deviceMeta, [deviceId]: { ...s.deviceMeta[deviceId], ...meta } } }))
 
-  const markNotificationRead = (id) =>
+  // id satu notifikasi, atau array id (mis. semua notifikasi milik pengguna ini)
+  const markNotificationRead = (ids) => {
+    const set = new Set([ids].flat())
     change((s) => ({
       ...s,
-      notifications: s.notifications.map((n) => (id === 'all' || n.id === id ? { ...n, read: true } : n)),
+      notifications: s.notifications.map((n) => (set.has(n.id) ? { ...n, read: true } : n)),
+    }))
+  }
+
+  const markConversationRead = (convId, userId) =>
+    change((s) => ({
+      ...s,
+      conversations: s.conversations.map((c) =>
+        c.id === convId && !c.read_by.includes(userId) ? { ...c, read_by: [...c.read_by, userId] } : c,
+      ),
     }))
 
   const sendMessage = (convId, text, userId) =>
@@ -275,6 +287,8 @@ export function DataProvider({ children }) {
       intervalMs: simIntervalMs,
       setRunning: (running) => setSettings({ simRunning: running }),
       setIntervalMs: (ms) => setSettings({ simIntervalMs: Math.max(500, ms) }),
+      randomSos,
+      setRandomSos: (on) => setSettings({ simRandomSos: on }),
     },
     acknowledge,
     updateEvent,
@@ -285,6 +299,7 @@ export function DataProvider({ children }) {
     markNotificationRead,
     addNotification,
     sendMessage,
+    markConversationRead,
     setIntegration,
     setSettings,
     resetDemoData,
