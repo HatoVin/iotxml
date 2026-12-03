@@ -126,7 +126,7 @@ export default function SosDataTable({ events, deviceIds, onOpen, extraColumns, 
             Reset <X />
           </Button>
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2">
           <DataTableViewOptions table={table} />
           {toolbarExtra}
           <Button

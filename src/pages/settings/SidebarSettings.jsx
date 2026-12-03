@@ -46,7 +46,7 @@ export default function SidebarSettings({ groups }) {
                   disabled={locked}
                   onCheckedChange={(v) => toggle(to, v === true)}
                 />
-                <Label htmlFor={id} className="flex cursor-pointer items-center gap-2 font-normal">
+                <Label htmlFor={id} className="flex cursor-pointer items-center gap-2 font-normal peer-disabled:cursor-default peer-disabled:opacity-100">
                   <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
                   {label}
                   {locked && <span className="text-muted-foreground">(selalu tampil)</span>}

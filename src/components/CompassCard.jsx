@@ -17,11 +17,11 @@ export default function CompassCard({ device }) {
   return (
     <section
       id="orientasi"
-      className="flex h-full flex-col rounded-2xl bg-linear-to-b from-forest-900 to-forest-950 p-5 text-white"
+      className="flex h-full flex-col rounded-xl border bg-card p-5"
     >
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-medium">Orientasi gelang</h2>
-        <p className="text-sm text-lime">{compassLabel(device.compass_dir)}</p>
+        <p className="text-sm font-medium text-primary">{compassLabel(device.compass_dir)}</p>
       </div>
 
       <svg
@@ -37,26 +37,27 @@ export default function CompassCard({ device }) {
             x2="100"
             y1="8"
             y2={a % 30 === 0 ? 20 : 14}
-            stroke={a % 30 === 0 ? '#b9cbb4' : '#71836f'}
+            stroke="var(--muted-foreground)"
+            strokeOpacity={a % 30 === 0 ? 1 : 0.45}
             strokeWidth="1.5"
             transform={`rotate(${a} 100 100)`}
           />
         ))}
         {POINTS.map(([t, x, y]) => (
-          <text key={t} x={x} y={y} fill="#b9cbb4" fontSize="13" textAnchor="middle">
+          <text key={t} x={x} y={y} fill="var(--muted-foreground)" fontSize="13" textAnchor="middle">
             {t}
           </text>
         ))}
         {/* Jarum mengikuti heading; nilai di tengah tetap tegak */}
-        <path d="M100 5 L107 24 L100 20 L93 24 Z" fill="#ebf4dd" transform={`rotate(${heading} 100 100)`} />
-        <text x="100" y="111" fill="#fff" fontSize="34" fontWeight="500" textAnchor="middle">
+        <path d="M100 5 L107 24 L100 20 L93 24 Z" fill="var(--primary)" transform={`rotate(${heading} 100 100)`} />
+        <text x="100" y="111" fill="currentColor" fontSize="34" fontWeight="500" textAnchor="middle">
           {deg(device.heading_deg)}
         </text>
       </svg>
 
       <dl className="mt-auto grid gap-2 text-sm sm:grid-cols-3">
-        <div className="rounded-xl bg-white/6 px-3 py-2">
-          <dt className="text-xs text-fog">Heading</dt>
+        <div className="rounded-xl bg-muted px-3 py-2">
+          <dt className="text-xs text-muted-foreground">Heading</dt>
           <dd className="font-medium tabular-nums">{deg(device.heading_deg)}</dd>
         </div>
         <Tilt label="Roll" value={device.roll_deg} />
@@ -69,12 +70,12 @@ export default function CompassCard({ device }) {
 // Garis kecil ikut miring sesuai sudut.
 function Tilt({ label, value }) {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-white/6 px-3 py-2">
+    <div className="flex items-center justify-between rounded-xl bg-muted px-3 py-2">
       <div>
-        <dt className="text-xs text-fog">{label}</dt>
+        <dt className="text-xs text-muted-foreground">{label}</dt>
         <dd className="font-medium tabular-nums">{deg(value)}</dd>
       </div>
-      <span className="h-0.5 w-7 bg-lime" style={{ transform: `rotate(${value ?? 0}deg)` }} />
+      <span className="h-0.5 w-7 bg-primary" style={{ transform: `rotate(${value ?? 0}deg)` }} />
     </div>
   )
 }

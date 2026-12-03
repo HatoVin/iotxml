@@ -1,4 +1,4 @@
-import { Moon, Search, Siren, Sun, Watch } from 'lucide-react'
+import { Leaf, Moon, Search, Siren, Sun, Watch } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,7 @@ export default function CommandMenu({ groups, deviceIds, events, onDevice, onEve
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const { wearerOf } = useData()
-  const { dark, toggle } = useTheme()
+  const { setTheme } = useTheme()
 
   useEffect(() => {
     const onKey = (e) => {
@@ -113,11 +113,15 @@ export default function CommandMenu({ groups, deviceIds, events, onDevice, onEve
           )}
           <CommandSeparator />
           <CommandGroup heading="Tema">
-            <CommandItem value="tema terang light" onSelect={run(() => dark && toggle())}>
+            <CommandItem value="tema palet hijau bawaan" onSelect={run(() => setTheme('palet'))}>
+              <Leaf />
+              Tema palet hijau
+            </CommandItem>
+            <CommandItem value="tema terang light" onSelect={run(() => setTheme('light'))}>
               <Sun />
               Tema terang
             </CommandItem>
-            <CommandItem value="tema gelap dark" onSelect={run(() => !dark && toggle())}>
+            <CommandItem value="tema gelap dark" onSelect={run(() => setTheme('dark'))}>
               <Moon />
               Tema gelap
             </CommandItem>

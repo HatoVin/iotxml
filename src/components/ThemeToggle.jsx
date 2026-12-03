@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button'
 import { useTheme } from '../context/useTheme'
 
 export default function ThemeToggle({ className }) {
-  const { dark, toggle } = useTheme()
-  const label = dark ? 'Pakai tema terang' : 'Pakai tema gelap'
+  const { dark, toggle, lastLight } = useTheme()
+  const label = dark ? (lastLight === 'palet' ? 'Pakai tema palet hijau' : 'Pakai tema terang') : 'Pakai tema gelap'
 
   return (
     <Button

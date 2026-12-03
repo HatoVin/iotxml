@@ -88,7 +88,7 @@ export default function AdminUsersPage() {
             Reset <X />
           </Button>
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2">
           <Button variant="outline" size="sm" className="h-8 cursor-pointer" onClick={() => setForm({ mode: 'invite' })}>
             <MailPlus /> Undang Pengguna
           </Button>

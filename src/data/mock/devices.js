@@ -1,12 +1,13 @@
+import { SAMPLE_SOS } from './options'
 import { HOUR } from './random'
 
 // BPM dasar tiap gelang; simulator bergerak di sekitar nilai ini.
 export const BASE_BPM = {
-  'wristband-01': 116,
+  'wristband-01': SAMPLE_SOS ? 116 : 82,
   'wristband-02': 80,
   'wristband-03': 76,
   'wristband-04': 72,
-  'wristband-05': 94,
+  'wristband-05': SAMPLE_SOS ? 94 : 86,
   'wristband-06': 78,
 }
 
@@ -20,7 +21,19 @@ const base = {
 }
 
 // devices/<deviceId>: bentuknya SAMA seperti di Firebase RTDB.
+// Tanpa SOS contoh (bawaan), wristband-01 dan 05 tidak sedang alarm.
 export function createDevices(now) {
+  const devices = sampleDevices(now)
+  if (SAMPLE_SOS) return devices
+  const calm = { sos_active: false, urgency: 'NORMAL' }
+  return {
+    ...devices,
+    'wristband-01': { ...devices['wristband-01'], ...calm, bpm: 82 },
+    'wristband-05': { ...devices['wristband-05'], ...calm, bpm: 86 },
+  }
+}
+
+function sampleDevices(now) {
   return {
     // SOS kritis, belum ditanggapi
     'wristband-01': {

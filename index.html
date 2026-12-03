@@ -7,10 +7,15 @@
     <script>
       // Pasang tema dan font sebelum halaman digambar supaya tidak berkedip.
       try {
-        if (localStorage.getItem('sos-theme') === 'dark') document.documentElement.classList.add('dark')
+        // Tema: palet (bawaan) | light | dark
+        var theme = localStorage.getItem('sos-theme')
+        if (theme === 'dark') document.documentElement.classList.add('dark')
+        else if (theme !== 'light') document.documentElement.classList.add('theme-palet')
         var font = localStorage.getItem('sos-font')
         if (font === 'inter' || font === 'manrope' || font === 'system') document.documentElement.dataset.font = font
-      } catch {}
+      } catch {
+        document.documentElement.classList.add('theme-palet')
+      }
     </script>
     <title>Smart SOS Dashboard</title>
   </head>
