@@ -1,4 +1,4 @@
-import { CircleCheck, Copy, Ellipsis, Eye, Siren } from 'lucide-react'
+import { CircleCheck, Copy, Ellipsis, Eye, Siren, UserRoundCog } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,7 +11,8 @@ import {
 import { useRespond } from './useRespond'
 
 // Menu "⋯" di tiap baris: lihat detail, tanggapi / tandai selesai, salin ID.
-export default function SosRowActions({ event: e, onOpen }) {
+// onAssign (admin): tetapkan ulang penanggap untuk kejadian yang belum ditanggapi.
+export default function SosRowActions({ event: e, onOpen, onAssign }) {
   const act = useRespond()
   return (
     <DropdownMenu>
@@ -27,6 +28,11 @@ export default function SosRowActions({ event: e, onOpen }) {
         {act && e.status === 'triggered' && (
           <DropdownMenuItem onClick={() => act.respond(e)}>
             <Siren /> Tanggapi
+          </DropdownMenuItem>
+        )}
+        {onAssign && e.status === 'triggered' && (
+          <DropdownMenuItem onClick={() => onAssign(e)}>
+            <UserRoundCog /> Tetapkan ulang penanggap
           </DropdownMenuItem>
         )}
         {act && e.status === 'acknowledged' && (

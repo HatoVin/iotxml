@@ -121,7 +121,7 @@ export function sosColumns(extra = []) {
     ...extra,
     {
       id: 'actions',
-      cell: ({ row, table }) => <SosRowActions event={row.original} onOpen={table.options.meta.onOpen} />,
+      cell: ({ row, table }) => <SosRowActions event={row.original} onOpen={table.options.meta.onOpen} onAssign={table.options.meta.onAssign} />,
       enableSorting: false,
       enableHiding: false,
       meta: { className: 'w-10', stopClick: true },

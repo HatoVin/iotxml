@@ -1,5 +1,8 @@
 import {
+  BarChart3,
+  Cable,
   Compass,
+  MonitorDot,
   HeartPulse,
   LayoutGrid,
   LifeBuoy,
@@ -44,10 +47,14 @@ export const CAREGIVER_GROUPS = [
 ]
 
 export const ADMIN_MENU = [
-  { icon: LayoutGrid, label: 'Ringkasan', to: '/admin' },
+  { icon: LayoutGrid, label: 'Dashboard', to: '/admin' },
+  { icon: MonitorDot, label: 'Monitoring Gelang', to: '/admin/monitoring' },
   { icon: ScrollText, label: 'Log SOS', to: '/admin/sos' },
-  { icon: Watch, label: 'Perangkat', to: '/admin/perangkat' },
   { icon: Users, label: 'Pengguna', to: '/admin/pengguna' },
+  { icon: Watch, label: 'Gelang & Penugasan', to: '/admin/penugasan' },
+  { icon: BarChart3, label: 'Laporan', to: '/admin/laporan' },
+  { icon: Cable, label: 'Integrasi', to: '/admin/integrasi' },
+  { icon: MessagesSquare, label: 'Pesan', to: '/admin/pesan' },
 ]
 
 export const ADMIN_GROUPS = [

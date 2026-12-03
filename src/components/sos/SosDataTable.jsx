@@ -35,9 +35,10 @@ const TRIGGER_OPTIONS = [
 
 // Tabel kejadian SOS bergaya data table: cari, filter, urutkan, kolom, halaman,
 // pilih banyak (aksi massal), ekspor CSV. Klik baris → onOpen(event).
-export default function SosDataTable({ events, deviceIds, onOpen, extraColumns }) {
+// onAssign (admin) menambah aksi "Tetapkan ulang penanggap"; toolbarExtra = tombol tambahan (mis. Impor CSV).
+export default function SosDataTable({ events, deviceIds, onOpen, extraColumns, onAssign, toolbarExtra, filename = '' }) {
   useNow()
-  const { wearerOf, userName, updateEvent } = useData()
+  const { wearerOf, userName, caregiverOf, updateEvent } = useData()
   const act = useRespond()
   const [sorting, setSorting] = useState([{ id: 'timestamp_ms', desc: true }])
   const [columnFilters, setColumnFilters] = useState([])
@@ -49,7 +50,7 @@ export default function SosDataTable({ events, deviceIds, onOpen, extraColumns }
   const table = useReactTable({
     data: events,
     columns,
-    meta: { wearerOf, onOpen },
+    meta: { wearerOf, userName, caregiverOf, onOpen, onAssign },
     state: { sorting, columnFilters, globalFilter, rowSelection, columnVisibility },
     getRowId: (e) => `${e.deviceId}/${e.id}`,
     onSortingChange: setSorting,
@@ -127,11 +128,12 @@ export default function SosDataTable({ events, deviceIds, onOpen, extraColumns }
         )}
         <div className="ml-auto flex gap-2">
           <DataTableViewOptions table={table} />
+          {toolbarExtra}
           <Button
             variant="outline"
             size="sm"
             className="h-8 cursor-pointer"
-            onClick={() => exportRows(table.getSortedRowModel().rows.map((r) => r.original), '')}
+            onClick={() => exportRows(table.getSortedRowModel().rows.map((r) => r.original), filename)}
           >
             <Download /> Ekspor CSV
           </Button>
@@ -146,7 +148,7 @@ export default function SosDataTable({ events, deviceIds, onOpen, extraColumns }
               <CircleCheck /> Tandai selesai
             </Button>
           )}
-          <Button size="sm" variant="outline" className="h-7 cursor-pointer" onClick={() => exportRows(selected, '-terpilih')}>
+          <Button size="sm" variant="outline" className="h-7 cursor-pointer" onClick={() => exportRows(selected, `${filename}-terpilih`)}>
             <Download /> Ekspor terpilih
           </Button>
           <Button size="sm" variant="ghost" className="ml-auto h-7 cursor-pointer" onClick={() => setRowSelection({})}>

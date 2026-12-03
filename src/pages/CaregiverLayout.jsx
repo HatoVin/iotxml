@@ -33,7 +33,7 @@ export default function CaregiverLayout() {
 
 function CaregiverShell() {
   const { user } = useAuth()
-  const { devicesOf, eventsOf, conversations, wearerOf } = useData()
+  const { devicesOf, eventsOf, conversations, wearerOf, allEvents } = useData()
   const { respond } = useRespond()
   const { pathname } = useLocation()
   const [params] = useSearchParams()
@@ -45,8 +45,13 @@ function CaregiverShell() {
   const home = pathname === '/'
   const detailId = pathname.match(DEVICE_DETAIL)?.[1]
 
-  // Semua kejadian di gelang yang dipegang (riwayat, banner alarm, pencarian).
-  const events = deviceIds.flatMap(eventsOf).sort((a, b) => b.timestamp_ms - a.timestamp_ms)
+  // Semua kejadian di gelang yang dipegang + kejadian gelang lain yang ditugaskan admin kepadanya
+  // (riwayat, banner alarm, pencarian).
+  const events = [
+    ...deviceIds.flatMap(eventsOf),
+    ...allEvents.filter((e) => e.assigned_to === user.id && !deviceIds.includes(e.deviceId)),
+  ].sort((a, b) => b.timestamp_ms - a.timestamp_ms)
+  const eventDeviceIds = [...new Set([...deviceIds, ...events.map((e) => e.deviceId)])]
   const waiting = events.filter((e) => !e.acknowledged)
   const unreadChats = conversationsFor(user, conversations).filter((c) => isUnread(c, user.id)).length
 
@@ -91,7 +96,7 @@ function CaregiverShell() {
       }
     >
       <Routes>
-        <Route path="riwayat-sos" element={<SosHistoryPage events={events} deviceIds={deviceIds} />} />
+        <Route path="riwayat-sos" element={<SosHistoryPage events={events} deviceIds={eventDeviceIds} />} />
         <Route path="gelang-saya" element={<MyDevicesPage deviceIds={deviceIds} />} />
         <Route path="gelang-saya/:deviceId" element={<MyDeviceDetailPage deviceIds={deviceIds} />} />
         <Route path="pesan" element={<MessagesPage sosLink={sosLink} />} />

@@ -6,17 +6,9 @@ import StatusBadge from './StatusBadge'
 import Tile from './Tile'
 import { useData } from '../context/useData'
 import { useNow } from '../hooks/useNow'
-import { formatBpm, timeAgo, urgencyStyle } from '../utils/format'
+import { formatBpm, urgencyStyle } from '../utils/format'
 import { cardTone, sosState } from '../utils/status'
-
-function statusLine(device, pending) {
-  const stale = device.status !== 'ONLINE' ? ', data terakhir' : ''
-  if (device.sos_active) return (pending ? 'SOS belum ditanggapi' : 'SOS sudah ditanggapi') + stale
-  if (pending) return `${pending} SOS menunggu${stale}`
-  if (device.status !== 'ONLINE') return `Terakhir terlihat ${timeAgo(device.last_seen_ms)}`
-  if (device.battery_pct != null && device.battery_pct < 20) return 'Baterai lemah, perlu diisi daya'
-  return `Diperbarui ${timeAgo(device.last_seen_ms)}`
-}
+import { statusLine } from '../utils/deviceStatus'
 
 // Kartu satu gelang di ringkasan admin; warnanya mengikuti urgensi.
 // to: tujuan saat kartu diklik (admin: detail gelang; penanggap: Gelang Saya).
