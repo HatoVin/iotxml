@@ -1,8 +1,11 @@
+import { SAMPLE_SOS } from './options'
 import { HOUR, MIN } from './random'
 
 // Percakapan koordinasi, dikaitkan ke kejadian SOS.
 // members: id pengguna, atau kontak luar { id, name, relation } (misalnya keluarga).
-export const createConversations = (now) => [
+export const createConversations = (now) => allConversations(now).filter((c) => SAMPLE_SOS || !c.event_id)
+
+const allConversations = (now) => [
   {
     id: 'chat-1',
     title: 'SOS Bu Sari',

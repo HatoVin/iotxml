@@ -16,7 +16,7 @@ export default function AdminHomePage() {
 
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-120">
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat icon={Watch} label="Total gelang" value={deviceIds.length} to="/admin/monitoring" status="Terdaftar" />
         <Stat
           icon={Wifi}
@@ -48,6 +48,7 @@ export default function AdminHomePage() {
           value={avg == null ? '—' : avg.toFixed(1).replace('.', ',')}
           unit={avg == null ? null : 'menit'}
           to="/admin/laporan"
+          className="col-span-2 lg:col-span-1"
           status={avg == null ? 'Belum ada data' : '14 hari terakhir'}
         />
       </div>
@@ -62,9 +63,9 @@ export default function AdminHomePage() {
   )
 }
 
-function Stat({ value, unit, tone, ...tile }) {
+function Stat({ value, unit, tone, className, ...tile }) {
   return (
-    <Tile {...tile} statusTone={tone} compact className="lg:min-h-30">
+    <Tile {...tile} statusTone={tone} compact className={`min-h-30 lg:min-h-30 ${className || ''}`}>
       <TileValue unit={unit}>{value}</TileValue>
     </Tile>
   )

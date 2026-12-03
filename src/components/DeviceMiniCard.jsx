@@ -30,7 +30,7 @@ export default function DeviceMiniCard({ deviceId }) {
       <span className="flex items-center gap-2 text-sm">
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate font-medium">{wearerOf(deviceId)}</span>
-        <span className={cn('ml-auto shrink-0 font-mono text-[11px]', tone.solid ? 'text-white/80' : 'text-muted-foreground')}>{deviceId}</span>
+        <span className={cn('ml-auto shrink-0 font-mono text-[11px]', tone.solid ? 'text-white' : 'text-muted-foreground')}>{deviceId}</span>
       </span>
       <span className="grid gap-0.5">
         <span className="text-lg leading-tight font-semibold">{state.label}</span>

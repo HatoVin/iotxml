@@ -42,6 +42,43 @@
   --sidebar-border: oklch(0.92 0.004 150);
   --sidebar-ring: #5a7863;
 }
+/* Tema Palet Hijau (bawaan): krem #f6f0d8, hijau muda #c6d99e, sage #9dad85, zaitun #8a996d.
+   Tombol memakai zaitun yang lebih gelap supaya teks putih terbaca (kontras 7:1). */
+html.theme-palet {
+  --background: #f6f0d8;
+  --foreground: #2b3220;
+  --card: #fcf9ee;
+  --card-foreground: var(--foreground);
+  --popover: #fcf9ee;
+  --popover-foreground: var(--foreground);
+  --primary: #4f5e38;
+  --primary-foreground: #ffffff;
+  --secondary: #ece5c8;
+  --secondary-foreground: var(--foreground);
+  --muted: #ece5c8;
+  --muted-foreground: #5a6148;
+  --accent: #e4ebc8;
+  --accent-foreground: var(--foreground);
+  --border: #ddd4b0;
+  --input: #cfc59c;
+  --ring: #8a996d;
+  --chart-1: #5f7044;
+  --chart-2: #9dad85;
+
+  --sidebar: #c6d99e;
+  --sidebar-foreground: #252b1b;
+  --sidebar-primary: #4f5e38;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #b3c78e;
+  --sidebar-accent-foreground: #1f2517;
+  --sidebar-border: #9dad85;
+  --sidebar-ring: #8a996d;
+}
+
+/* Teks samar di sidebar hijau muda perlu lebih gelap supaya tetap terbaca (≥4,5:1, juga saat disorot). */
+html.theme-palet [data-slot='sidebar'] {
+  --muted-foreground: #454c35;
+}
 
 .dark {
   color-scheme: dark;
@@ -86,12 +123,6 @@
   --color-crit-soft: #451a1e;
   --color-offline: #b4bcc1;
   --color-offline-soft: #2b3033;
-
-  /* Palet lama */
-  --color-mint: #26322a;
-  --color-sage: #3a4c40;
-  --color-line: #343a36;
-  --color-ink: #e6eae7;
 }
 
 @theme inline {
@@ -144,18 +175,6 @@
   --color-high-solid: #9a5200;
   --color-offline: #525b61;
   --color-offline-soft: #e9ebec;
-
-  /* Palet lama, dipakai halaman yang belum dirombak; dihapus di tahap akhir. */
-  --color-forest-950: #3b4953;
-  --color-forest-900: #323e47;
-  --color-forest-800: #4f6a58;
-  --color-fog: #b9cbb4;
-  --color-mint: #ebf4dd;
-  --color-sage: #90ab8b;
-  --color-line: #dfe6d6;
-  --color-ink: #26313a;
-  --color-leaf: #5a7863;
-  --color-lime: #ebf4dd;
 }
 
 /* Font pilihan pengguna (Pengaturan > Tampilan); bawaan Figtree. Berkas font hanya diunduh saat dipakai. */

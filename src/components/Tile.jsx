@@ -45,7 +45,7 @@ export default function Tile({
       <CardHeader className="gap-0 px-4">
         <CardDescription className={cn('flex min-w-0 items-center gap-2', soft)}>
           {Icon && <Icon size={16} className="shrink-0" />}
-          <h2 className="truncate">{label}</h2>
+          <h2 className="sm:truncate">{label}</h2>
         </CardDescription>
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
@@ -54,8 +54,8 @@ export default function Tile({
         {children}
       </CardContent>
 
-      <CardFooter className="justify-between gap-2 px-4 whitespace-nowrap">
-        <div className={cn('truncate text-sm', solid ? 'text-white' : statusTone)}>{status}</div>
+      <CardFooter className="justify-between gap-2 px-4 sm:whitespace-nowrap">
+        <div className={cn('min-w-0 text-sm sm:truncate', solid ? 'text-white' : statusTone)}>{status}</div>
         <Link
           to={base + to}
           aria-label={`Lihat detail ${label}`}

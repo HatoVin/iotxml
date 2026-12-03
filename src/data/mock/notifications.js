@@ -1,8 +1,11 @@
+import { SAMPLE_SOS } from './options'
 import { HOUR, MIN } from './random'
 
 // Notifikasi. audience: 'all' (semua yang memegang gelang itu + admin) | 'admin'
 // type: sos | battery | offline | user | system
-export const createNotifications = (now) => [
+export const createNotifications = (now) => allNotifications(now).filter((n) => SAMPLE_SOS || !n.event_id)
+
+const allNotifications = (now) => [
   {
     id: 'ntf-6',
     type: 'sos',

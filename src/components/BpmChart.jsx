@@ -39,9 +39,9 @@ function BpmTooltip({ active, payload }) {
   if (!active || !payload?.length) return null
   const { bpm, t } = payload[0].payload
   return (
-    <div className="rounded-lg bg-forest-950 px-3 py-1.5 text-xs text-white">
+    <div className="rounded-md border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md">
       <strong className="font-semibold">{bpm} BPM</strong>
-      <span className="ml-2 text-fog">{formatClock(t)}</span>
+      <span className="ml-2 text-muted-foreground">{formatClock(t)}</span>
     </div>
   )
 }
