@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/sidebar'
 import { useAuth } from '../context/useAuth'
 import { itemOf } from '../menu'
+import { LOCKED_MENU } from '../utils/prefs'
 import { SidebarUserMenu } from './UserMenu'
 
 // Menu aktif; detail gelang (/admin/gelang/...) dihitung bagian dari Ringkasan admin.
@@ -37,6 +38,11 @@ export default function Sidebar({ groups, badges = {}, children }) {
   const admin = user.role === 'admin'
   const active = activeTo(groups, pathname)
   const home = groups[0].items[0].to
+  // Menu yang disembunyikan di Pengaturan > Sidebar (halamannya tetap bisa dibuka lewat Ctrl+K).
+  const hidden = new Set(user.prefs.hiddenMenu.filter((to) => !LOCKED_MENU.includes(to)))
+  const shown = groups
+    .map((g) => ({ ...g, items: g.items.filter((item) => !hidden.has(item.to)) }))
+    .filter((g) => g.items.length > 0)
 
   return (
     <SidebarRoot collapsible="icon" variant="inset">
@@ -61,7 +67,7 @@ export default function Sidebar({ groups, badges = {}, children }) {
 
       <SidebarContent>
         <nav aria-label="Menu utama">
-          {groups.map((group) => (
+          {shown.map((group) => (
             <SidebarGroup key={group.label}>
               {/* Saat diciutkan, label tak terlihat menumpuk di atas menu sebelumnya; jangan sampai menghalangi klik */}
               <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">{group.label}</SidebarGroupLabel>

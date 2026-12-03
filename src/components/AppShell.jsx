@@ -11,6 +11,8 @@ import CommandMenu from './CommandMenu'
 import ModeBadge from './ModeBadge'
 import ThemeToggle from './ThemeToggle'
 import { HeaderUserMenu } from './UserMenu'
+import { useAuth } from '../context/useAuth'
+import { audibleEvents } from '../utils/prefs'
 
 // Sidebar shadcn menyimpan status ciut di cookie; dibaca lagi di sini saat halaman dibuka.
 const sidebarOpen = () => !document.cookie.includes('sidebar_state=false')
@@ -22,7 +24,10 @@ const APP_TITLE = 'Smart SOS Dashboard'
 //            bannerEvents (opsional) = yang ditampilkan di banner; halaman yang isinya sudah
 //            menonjolkan alarm yang sama tidak perlu banner (suara tetap berbunyi).
 export default function AppShell({ sidebar, title, subtitle, backTo, settingsTo, fixed, command, alarm, children }) {
+  const { user } = useAuth()
   const pending = alarm.events.length
+  // Suara hanya untuk SOS yang dipilih di Pengaturan > Notifikasi; banner tetap untuk semua.
+  const audible = audibleEvents(alarm.events, user.prefs.notify).length
 
   // Jumlah SOS menunggu di judul tab browser.
   useEffect(() => {
@@ -56,7 +61,7 @@ export default function AppShell({ sidebar, title, subtitle, backTo, settingsTo,
           <div className="flex shrink-0 items-center gap-1.5">
             <CommandMenu {...command} />
             <ModeBadge className="hidden xl:inline-flex" />
-            <AlarmSoundToggle active={pending > 0} />
+            <AlarmSoundToggle active={audible > 0} />
             <ThemeToggle className="cursor-pointer" />
             <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex">
               <Link to={settingsTo} aria-label="Pengaturan" title="Pengaturan">

@@ -7,13 +7,15 @@ import EmptyState from '../EmptyState'
 import { useData } from '../../context/useData'
 import { useNow } from '../../hooks/useNow'
 import { RANGES, bpmStats, rangeHistory } from '../../data/bpmRange'
-import { BPM_HIGH, BPM_LOW, formatBpm } from '../../utils/format'
+import { formatBpm } from '../../utils/format'
+import { useBpmLimits } from '../../hooks/useBpmLimits'
 import BpmRangeChart from './BpmRangeChart'
 
 // Tab Analitik: grafik BPM dengan rentang live / 1 jam / 24 jam, dan orientasi gelang.
 export default function AnalyticsTab({ deviceId, device, events, bpmHistory }) {
   const now = useNow()
   const { mode } = useData()
+  const { lo, hi } = useBpmLimits()
   const [range, setRange] = useState('live')
   // Mode firebase hanya punya nilai terakhir, jadi rentang panjang belum tersedia.
   const longAvailable = mode === 'demo'
@@ -27,7 +29,7 @@ export default function AnalyticsTab({ deviceId, device, events, bpmHistory }) {
           <CardTitle className="flex items-center gap-2 font-medium">
             <HeartPulse size={16} className="text-muted-foreground" /> Detak jantung
           </CardTitle>
-          <CardDescription>Batas normal {BPM_LOW}–{BPM_HIGH} BPM (area abu-abu); garis merah = di luar batas.</CardDescription>
+          <CardDescription>Batas normal {lo}–{hi} BPM (area abu-abu); garis merah = di luar batas.</CardDescription>
           <CardAction>
             <div role="group" aria-label="Rentang waktu" className="flex rounded-md border p-0.5">
               {Object.entries(RANGES).map(([key, r]) => {

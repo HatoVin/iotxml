@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import { BPM_HIGH, BPM_LOW, formatClock, isBpmOut } from '../utils/format'
+import { formatClock } from '../utils/format'
+import { useBpmLimits } from '../hooks/useBpmLimits'
 
 const W = 300
 const H = 100
@@ -8,6 +9,7 @@ const H = 100
 // points: [{ t, bpm }]
 export default function HeartLine({ points, faded = false }) {
   const id = useId()
+  const { lo: BPM_LOW, hi: BPM_HIGH, isOut } = useBpmLimits()
   const values = points.map((p) => p.bpm)
   if (values.length < 2) {
     return (
@@ -82,7 +84,7 @@ export default function HeartLine({ points, faded = false }) {
           className="absolute right-0 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
           style={{
             top: `${y(last)}%`,
-            background: isBpmOut(last) ? 'var(--chart-out)' : 'var(--chart-1)',
+            background: isOut(last) ? 'var(--chart-out)' : 'var(--chart-1)',
           }}
         />
       </div>

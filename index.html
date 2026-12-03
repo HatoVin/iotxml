@@ -5,9 +5,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      // Pasang tema sebelum halaman digambar supaya tidak berkedip.
+      // Pasang tema dan font sebelum halaman digambar supaya tidak berkedip.
       try {
         if (localStorage.getItem('sos-theme') === 'dark') document.documentElement.classList.add('dark')
+        var font = localStorage.getItem('sos-font')
+        if (font === 'inter' || font === 'manrope' || font === 'system') document.documentElement.dataset.font = font
       } catch {}
     </script>
     <title>Smart SOS Dashboard</title>

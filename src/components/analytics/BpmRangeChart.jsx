@@ -9,7 +9,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { BPM_HIGH, BPM_LOW, isBpmOut } from '../../utils/format'
+import { getTimeZone } from '../../utils/format'
+import { useBpmLimits } from '../../hooks/useBpmLimits'
 
 const C = {
   line: 'var(--chart-1)',
@@ -25,9 +26,11 @@ const clock = (t, withDate) =>
     ...(withDate && { day: 'numeric', month: 'short' }),
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: getTimeZone(),
   })
 
 function Tip({ active, payload, withDate }) {
+  const { isOut } = useBpmLimits()
   const p = payload?.[0]?.payload
   if (!active || !p) return null
   return (
@@ -37,7 +40,7 @@ function Tip({ active, payload, withDate }) {
         <p className="font-medium">Tidak ada data</p>
       ) : (
         <p className="font-medium tabular-nums">
-          {p.bpm} BPM{isBpmOut(p.bpm) && <span className="text-crit"> · di luar batas</span>}
+          {p.bpm} BPM{isOut(p.bpm) && <span className="text-crit"> · di luar batas</span>}
         </p>
       )}
     </div>
@@ -46,8 +49,8 @@ function Tip({ active, payload, withDate }) {
 
 // Bagian di luar batas digambar sebagai garis merah di atas garis hijau. Titik yang
 // berdiri sendiri (tetangganya normal) tidak membentuk garis, jadi diberi penanda.
-const withOut = (data) =>
-  data.map((d) => ({ ...d, out: d.bpm != null && isBpmOut(d.bpm) ? d.bpm : null }))
+const withOut = (data, isOut) =>
+  data.map((d) => ({ ...d, out: d.bpm != null && isOut(d.bpm) ? d.bpm : null }))
 
 function outDot({ cx, cy, index }, rows) {
   const d = rows[index]
@@ -55,9 +58,10 @@ function outDot({ cx, cy, index }, rows) {
   return <circle key={`out-${index}`} cx={cx} cy={cy} r={4} fill={C.out} stroke={C.surface} strokeWidth={2} />
 }
 
-// Garis BPM satu seri dengan pita normal 50–110. Celah = tidak ada data.
+// Garis BPM satu seri dengan pita normal (batas dari Pengaturan > Sistem). Celah = tidak ada data.
 export default function BpmRangeChart({ data: raw, withDate = false }) {
-  const data = withOut(raw)
+  const { lo: BPM_LOW, hi: BPM_HIGH, isOut } = useBpmLimits()
+  const data = withOut(raw, isOut)
   const values = data.map((d) => d.bpm).filter((v) => v != null)
   const lo = Math.min(BPM_LOW - 10, ...values)
   const hi = Math.max(BPM_HIGH + 10, ...values)
