@@ -12,6 +12,7 @@ import { DataContext } from './useData'
 const DATA_MODE = import.meta.env.VITE_DATA_MODE === 'firebase' ? 'firebase' : 'demo'
 const DEMO = DATA_MODE === 'demo'
 const KEY = DEMO ? 'sos-demo-data-v1' : 'sos-fb-overlay-v1'
+const DEMO_CONNECT_MS = 5000 // mode demo: gelang baru tersambung setelah 5 detik
 
 function initialStore() {
   const saved = loadStore(KEY, DEMO ? ['devices', 'eventsByDevice'] : ['eventPatches'])
@@ -112,9 +113,10 @@ export function DataProvider({ children }) {
   }, [idsKey])
 
   // ---- Data efektif ----
-  const devices = DEMO
-    ? store.devices
-    : Object.fromEntries(deviceIds.map((id) => [id, remote.devices[id] ?? NO_DATA]))
+  // Gelang terdaftar yang belum mengirim data tampil sebagai NO_DATA (offline abu-abu).
+  const devices = Object.fromEntries(
+    deviceIds.map((id) => [id, (DEMO ? store.devices[id] : remote.devices[id]) ?? NO_DATA]),
+  )
 
   const eventsByDevice = useMemo(() => {
     if (DEMO) return store.eventsByDevice
@@ -191,6 +193,48 @@ export function DataProvider({ children }) {
 
   const setDeviceMeta = (deviceId, meta) =>
     change((s) => ({ ...s, deviceMeta: { ...s.deviceMeta, [deviceId]: { ...s.deviceMeta[deviceId], ...meta } } }))
+
+  // Daftarkan gelang baru (Hubungkan Gelang). Disimpan di localStorage, tidak ditulis ke Firebase.
+  // Mode firebase: setelah terdaftar, devices/<id> mulai dibaca. Mode demo: gelang "tersambung"
+  // sendiri setelah ±5 detik lalu ikut bergerak di simulator.
+  function registerDevice(deviceId, { wearer, caregiverId }) {
+    change((s) => ({
+      ...s,
+      deviceMeta: { ...s.deviceMeta, [deviceId]: { wearer_name: wearer, registered_at_ms: Date.now() } },
+      users: s.users.map((u) => {
+        const others = u.device_ids.filter((id) => id !== deviceId)
+        return { ...u, device_ids: u.id === caregiverId ? [...others, deviceId].sort() : others }
+      }),
+      ...(DEMO && { eventsByDevice: { ...s.eventsByDevice, [deviceId]: s.eventsByDevice[deviceId] || {} } }),
+    }))
+    if (!DEMO) return
+    setTimeout(() => {
+      change((s) =>
+        s.deviceMeta[deviceId]
+          ? {
+              ...s,
+              devices: {
+                ...s.devices,
+                [deviceId]: {
+                  status: 'ONLINE',
+                  last_seen_ms: Date.now(),
+                  battery_pct: 100,
+                  bpm: 75,
+                  bpm_valid: true,
+                  sos_active: false,
+                  urgency: 'NORMAL',
+                  model_version: 'rf-v1.2',
+                  roll_deg: 0,
+                  pitch_deg: 0,
+                  heading_deg: 0,
+                  compass_dir: 'N',
+                },
+              },
+            }
+          : s,
+      )
+    }, DEMO_CONNECT_MS)
+  }
 
   // Hapus gelang dari daftar terdaftar (dan dari penugasan). Mode demo ikut menghapus data
   // contohnya; mode firebase hanya berhenti membaca path-nya (tidak menulis ke Firebase).
@@ -326,6 +370,7 @@ export function DataProvider({ children }) {
     removeUser,
     setDeviceMeta,
     removeDevice,
+    registerDevice,
     importEvents,
     markNotificationRead,
     addNotification,

@@ -1,4 +1,6 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import ConnectionCard from './connect/ConnectionCard'
 import AnalyticsTab from './analytics/AnalyticsTab'
 import DashboardSkeleton from './DashboardSkeleton'
 import DashboardTabs from './DashboardTabs'
@@ -22,7 +24,8 @@ const notifLink = (n) =>
 // readOnly (admin): tanpa tombol Tanggapi dan tanpa tab Notifikasi.
 export default function DeviceView({ deviceId, base = '', readOnly = false }) {
   const { user } = useAuth()
-  const { devices, bpmHistoryOf, eventsOf, pendingOf, loading, notifications, devicesOf } = useData()
+  const { devices, bpmHistoryOf, eventsOf, pendingOf, loading, notifications, devicesOf, removeDevice } = useData()
+  const navigate = useNavigate()
   const act = useRespond()
 
   const device = devices[deviceId]
@@ -69,7 +72,30 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
         <Route path="detak-jantung" element={<HeartRatePage bpmHistory={bpmHistory} />} />
         <Route path="riwayat-sos" element={<SosHistoryPage events={events} deviceIds={[deviceId]} />} />
         <Route path="orientasi" element={<OrientationPage device={device} />} />
-        <Route path="perangkat" element={<DevicePage device={device} events={events} deviceId={deviceId} />} />
+        <Route
+          path="perangkat"
+          element={
+            <div className="grid gap-3">
+              <ConnectionCard
+                deviceId={deviceId}
+                remove={
+                  readOnly
+                    ? {
+                        label: 'Hapus gelang',
+                        description: 'Gelang dikeluarkan dari daftar dan dilepas dari penanggapnya. Data di Firebase tidak diubah.',
+                        onConfirm: () => {
+                          navigate('/admin/penugasan')
+                          removeDevice(deviceId)
+                          toast.success(`${deviceId} dihapus dari daftar`)
+                        },
+                      }
+                    : null
+                }
+              />
+              <DevicePage device={device} events={events} deviceId={deviceId} />
+            </div>
+          }
+        />
         <Route path="*" element={<ErrorPage code={404} embedded />} />
       </Routes>
     </BasePathContext.Provider>

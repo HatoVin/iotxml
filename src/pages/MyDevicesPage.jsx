@@ -1,19 +1,13 @@
-import { Link2, Watch } from 'lucide-react'
-import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
+import { Watch } from 'lucide-react'
+import ConnectDeviceDialog from '../components/connect/ConnectDeviceDialog'
+import { useAuth } from '../context/useAuth'
 import DeviceCard from '../components/DeviceCard'
 import EmptyState from '../components/EmptyState'
 
 // Gelang Saya: kartu tiap gelang yang dipegang penanggap.
 export default function MyDevicesPage({ deviceIds }) {
-  const connect = (
-    <Button
-      className="cursor-pointer"
-      onClick={() => toast.info('Langkah menghubungkan gelang dibuat di tahap berikutnya.')}
-    >
-      <Link2 /> Hubungkan Gelang
-    </Button>
-  )
+  const { user } = useAuth()
+  const connect = <ConnectDeviceDialog fixedCaregiver={user} detailPath={(id) => `/gelang-saya/${id}`} size="default" />
 
   if (!deviceIds.length) {
     return (
