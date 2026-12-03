@@ -1,72 +1,123 @@
-import { UserRound, Users, Watch } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import {
+  getCoreRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from '@tanstack/react-table'
+import { MailPlus, UserPlus, Users, X } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import ConfirmDialog from '../../components/ConfirmDialog'
+import DataTable from '../../components/data-table/DataTable'
+import DataTableFacetedFilter from '../../components/data-table/DataTableFacetedFilter'
+import DataTablePagination from '../../components/data-table/DataTablePagination'
 import EmptyState from '../../components/EmptyState'
+import UserFormDialog from '../../components/users/UserFormDialog'
+import { USER_COLUMNS } from '../../components/users/userColumns'
+import { ROLE_META, STATUS_META } from '../../components/users/userMeta'
+import { useAuth } from '../../context/useAuth'
 import { useData } from '../../context/useData'
 
-// Daftar penanggap dan gelang yang mereka pegang.
+const STATUS_OPTIONS = Object.entries(STATUS_META).map(([value, s]) => ({ value, label: s.label }))
+const ROLE_OPTIONS = Object.entries(ROLE_META).map(([value, r]) => ({ value, label: r.label, icon: r.icon }))
+
+// Pengguna: tabel akun, filter Status & Peran, Undang / Tambah, Edit, Setujui, Nonaktifkan, Hapus.
 export default function AdminUsersPage() {
-  const { caregivers, pendingOf } = useData()
+  const { user } = useAuth()
+  const { users, upsertUser, removeUser } = useData()
+  const [form, setForm] = useState(null) // { mode, target }
+  const [deleting, setDeleting] = useState(null)
+  const [sorting, setSorting] = useState([])
+  const [columnFilters, setColumnFilters] = useState([])
+  const [globalFilter, setGlobalFilter] = useState('')
 
-  if (caregivers.length === 0) {
-    return (
-      <section className="rounded-xl border bg-card">
-        <EmptyState icon={Users} title="Belum ada penanggap aktif">Penanggap yang aktif akan muncul di sini.</EmptyState>
-      </section>
-    )
-  }
-
-  return (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {caregivers.map(({ id, name, device_ids: ids }) => {
-        const pending = ids.reduce((sum, d) => sum + pendingOf(d), 0)
-        return (
-          <section key={id} data-user={id} className="rounded-xl border bg-card p-5">
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-full bg-mint text-ok">
-                <UserRound size={20} />
-              </span>
-              <div>
-                <h2 className="text-lg leading-tight font-medium">{name}</h2>
-                <p className="text-sm text-muted-foreground">Penanggap, {ids.length} gelang</p>
-              </div>
-              {pending > 0 && (
-                <span className="ml-auto rounded-lg bg-crit-soft px-2.5 py-1 text-xs font-medium text-crit">
-                  {pending} menunggu
-                </span>
-              )}
-            </div>
-            {ids.length === 0 ? (
-              <p className="mt-4 text-sm text-muted-foreground">Belum memegang gelang.</p>
-            ) : (
-              <ul className="mt-3">
-                {ids.map((d) => (
-                  <HeldDevice key={d} deviceId={d} />
-                ))}
-              </ul>
-            )}
-          </section>
-        )
-      })}
-    </div>
-  )
-}
-
-function HeldDevice({ deviceId }) {
-  const { devices, wearerOf } = useData()
+  const table = useReactTable({
+    data: users,
+    columns: USER_COLUMNS,
+    state: { sorting, columnFilters, globalFilter },
+    meta: {
+      selfId: user.id,
+      onEdit: (u) => setForm({ mode: 'edit', target: u }),
+      onApprove: (u) => {
+        upsertUser({ id: u.id, status: 'active' })
+        toast.success(`${u.name} disetujui dan kini bisa masuk`)
+      },
+      onToggle: (u) => {
+        const active = u.status === 'active'
+        upsertUser({ id: u.id, status: active ? 'inactive' : 'active' })
+        toast.success(`${u.name} ${active ? 'dinonaktifkan' : 'diaktifkan'}`)
+      },
+      onDelete: setDeleting,
+    },
+    getRowId: (u) => u.id,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: (row, _id, q) =>
+      `${row.original.username} ${row.original.name} ${row.original.email}`.toLowerCase().includes(String(q).toLowerCase().trim()),
+    autoResetPageIndex: false,
+    initialState: { pagination: { pageSize: 10 } },
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+  })
+  const filtered = columnFilters.length > 0 || globalFilter
 
   return (
-    <li className="border-t border-line first:border-0">
-      <Link
-        to={`/admin/gelang/${deviceId}`}
-        className="flex items-center gap-2 py-2.5 text-sm hover:underline"
-      >
-        <Watch size={15} className="text-muted-foreground" />
-        <span className="font-medium">{deviceId}</span>
-        <span className="text-muted-foreground">{wearerOf(deviceId)}</span>
-        <span className="ml-auto text-muted-foreground">
-          {devices[deviceId].status === 'ONLINE' ? 'Online' : 'Offline'}
-        </span>
-      </Link>
-    </li>
+    <section className="flex h-full min-h-0 flex-col gap-3 rounded-xl border bg-card p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          value={globalFilter}
+          onChange={(e) => setGlobalFilter(e.target.value)}
+          placeholder="Cari username, nama, email…"
+          aria-label="Cari pengguna"
+          className="h-8 w-full sm:w-64"
+        />
+        <DataTableFacetedFilter column={table.getColumn('status')} title="Status" options={STATUS_OPTIONS} />
+        <DataTableFacetedFilter column={table.getColumn('role')} title="Peran" options={ROLE_OPTIONS} />
+        {filtered && (
+          <Button variant="ghost" size="sm" className="h-8 cursor-pointer" onClick={() => { table.resetColumnFilters(); setGlobalFilter('') }}>
+            Reset <X />
+          </Button>
+        )}
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" size="sm" className="h-8 cursor-pointer" onClick={() => setForm({ mode: 'invite' })}>
+            <MailPlus /> Undang Pengguna
+          </Button>
+          <Button size="sm" className="h-8 cursor-pointer" onClick={() => setForm({ mode: 'add' })}>
+            <UserPlus /> Tambah Pengguna
+          </Button>
+        </div>
+      </div>
+      <DataTable
+        table={table}
+        empty={<EmptyState icon={Users} title="Tidak ada pengguna">{users.length ? 'Tidak ada yang cocok dengan pencarian atau filter.' : 'Belum ada akun.'}</EmptyState>}
+      />
+      <DataTablePagination table={table} />
+
+      <UserFormDialog open={form} mode={form?.mode} target={form?.target} selfId={user.id} onClose={() => setForm(null)} />
+      <ConfirmDialog
+        open={deleting}
+        title={`Hapus ${deleting?.name}?`}
+        description={
+          deleting?.device_ids.length
+            ? `Akun ini dihapus permanen dan ${deleting.device_ids.length} gelang yang dipegangnya menjadi belum ditugaskan.`
+            : 'Akun ini dihapus permanen.'
+        }
+        onConfirm={() => {
+          removeUser(deleting.id)
+          toast.success(`${deleting.name} dihapus`)
+        }}
+        onClose={() => setDeleting(null)}
+      />
+    </section>
   )
 }

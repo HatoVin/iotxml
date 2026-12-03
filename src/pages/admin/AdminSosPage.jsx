@@ -1,17 +1,34 @@
-import SosTable from '../../components/SosTable'
+import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import AssignDialog from '../../components/sos/AssignDialog'
+import ImportCsvDialog from '../../components/sos/ImportCsvDialog'
+import SosDataTable from '../../components/sos/SosDataTable'
+import SosDetailSheet from '../../components/sos/SosDetailSheet'
+import { ADMIN_SOS_COLUMNS } from '../../components/sos/adminColumns'
 import { useData } from '../../context/useData'
 
-// Log SOS dari semua gelang, lengkap dengan siapa yang menanggapi dan kapan.
+// Log SOS semua gelang: tabel + penanggap & waktu tanggap, tetapkan ulang penanggap,
+// ekspor & impor CSV. Admin tidak menanggapi (tanpa dialog Tanggapi).
 export default function AdminSosPage() {
-  const { allEvents, deviceIds, wearerOf, userName, caregiverOf } = useData()
+  const { allEvents, deviceIds } = useData()
+  const [params, setParams] = useSearchParams()
+  const [assigning, setAssigning] = useState(null)
+  const open = allEvents.find((e) => e.id === params.get('sos')) || null
+  const onOpen = useCallback((e) => setParams({ sos: e.id }), [setParams])
 
-  const rows = allEvents.map((e) => ({
-    ...e,
-    wearer: wearerOf(e.deviceId),
-    responder: e.acknowledged
-      ? userName(e.acknowledged_by)
-      : caregiverOf(e.deviceId)?.name || 'Belum ditugaskan',
-  }))
-
-  return <SosTable events={rows} adminDeviceIds={deviceIds} />
+  return (
+    <section className="flex h-full min-h-0 flex-col rounded-xl border bg-card p-4">
+      <SosDataTable
+        events={allEvents}
+        deviceIds={deviceIds}
+        onOpen={onOpen}
+        extraColumns={ADMIN_SOS_COLUMNS}
+        onAssign={setAssigning}
+        toolbarExtra={<ImportCsvDialog />}
+        filename="-log"
+      />
+      <SosDetailSheet event={open} onClose={() => setParams({})} />
+      <AssignDialog event={assigning} onClose={() => setAssigning(null)} />
+    </section>
+  )
 }

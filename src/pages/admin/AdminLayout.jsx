@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
 import ComingSoon from '../../components/ComingSoon'
 import ErrorPage from '../../components/ErrorPage'
@@ -10,9 +10,15 @@ import { useData } from '../../context/useData'
 import { useNow } from '../../hooks/useNow'
 import { ADMIN_GROUPS, MENU, itemOf } from '../../menu'
 import { timeAgo } from '../../utils/format'
+import { conversationsFor, isUnread } from '../../utils/scope'
+import { useAuth } from '../../context/useAuth'
 import AdminHomePage from './AdminHomePage'
 import AdminSosPage from './AdminSosPage'
-import AdminDevicesPage from './AdminDevicesPage'
+import AssignmentsPage from './AssignmentsPage'
+import IntegrationsPage from './IntegrationsPage'
+import MonitoringPage from './MonitoringPage'
+import ReportsPage from './ReportsPage'
+import MessagesPage from '../MessagesPage'
 import AdminUsersPage from './AdminUsersPage'
 
 const DETAIL = /^\/admin\/gelang\/([^/]+)(\/[^/]+)?\/?$/
@@ -29,7 +35,7 @@ function describe(pathname, wearerOf, deviceIds) {
   const [, id, sub] = pathname.match(DETAIL) || []
   if (!id) {
     const home = pathname === '/admin'
-    const title = itemOf(ADMIN_GROUPS, pathname)?.label || (home ? 'Ringkasan' : 'Tidak ditemukan')
+    const title = itemOf(ADMIN_GROUPS, pathname)?.label || (home ? 'Dashboard' : 'Tidak ditemukan')
     return { title, subtitle: <FleetSubtitle />, backTo: home ? null : '/admin', fixed: home }
   }
   if (!deviceIds.includes(id)) return { title: 'Tidak ditemukan', backTo: '/admin' }
@@ -43,7 +49,9 @@ function describe(pathname, wearerOf, deviceIds) {
 }
 
 export default function AdminLayout() {
-  const { totalPending, wearerOf, deviceIds, allEvents } = useData()
+  const { user } = useAuth()
+  const { totalPending, wearerOf, deviceIds, allEvents, conversations } = useData()
+  const unreadChats = conversationsFor(user, conversations).filter((c) => isUnread(c, user.id)).length
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
@@ -77,7 +85,10 @@ export default function AdminLayout() {
       sidebar={
         <Sidebar
           groups={ADMIN_GROUPS}
-          badges={{ '/admin/sos': { count: totalPending, hint: 'belum ditanggapi', alert: true } }}
+          badges={{
+            '/admin/sos': { count: totalPending, hint: 'belum ditanggapi', alert: true },
+            '/admin/pesan': { count: unreadChats, hint: 'percakapan belum dibaca' },
+          }}
         >
           <DevicePicker deviceIds={deviceIds} selected={selected} onSelect={openDevice} allOption />
         </Sidebar>
@@ -86,7 +97,12 @@ export default function AdminLayout() {
       <Routes>
         <Route index element={<AdminHomePage />} />
         <Route path="sos" element={<AdminSosPage />} />
-        <Route path="perangkat" element={<AdminDevicesPage />} />
+        <Route path="monitoring" element={<MonitoringPage />} />
+        <Route path="penugasan" element={<AssignmentsPage />} />
+        <Route path="perangkat" element={<Navigate to="/admin/penugasan" replace />} />
+        <Route path="laporan" element={<ReportsPage />} />
+        <Route path="integrasi" element={<IntegrationsPage />} />
+        <Route path="pesan" element={<MessagesPage sosLink={(id) => `/admin/sos?sos=${id}`} />} />
         <Route path="pengguna" element={<AdminUsersPage />} />
         <Route path="pengaturan/*" element={<ComingSoon title="Pengaturan" />} />
         <Route path="bantuan" element={<ComingSoon title="Pusat Bantuan" />} />

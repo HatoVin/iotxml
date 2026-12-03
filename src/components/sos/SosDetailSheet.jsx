@@ -52,7 +52,9 @@ function Detail({ event: e }) {
         ? `${userName(e.acknowledged_by)}${e.response_action ? `, ${RESPONSE_ACTIONS[e.response_action].label.toLowerCase()}` : ''}${
             e.acknowledged_at_ms ? ` (${minutes(e.timestamp_ms, e.acknowledged_at_ms)} menit setelah terpicu)` : ''
           }`
-        : 'Menunggu penanggap',
+        : e.assigned_to
+          ? `Ditugaskan ke ${userName(e.assigned_to)}, menunggu tanggapan`
+          : 'Menunggu penanggap',
     },
     {
       label: e.status === 'false_alarm' ? 'Alarm palsu' : 'Selesai',

@@ -16,6 +16,7 @@ import { BasePathContext } from '../context/BasePathContext'
 // Link menutupi seluruh kartu; tombol di dalamnya memakai `relative z-10`.
 // solid: kartu berwarna penuh, jadi teksnya putih.
 // visual: isi mengisi sisa tinggi kartu, untuk gambar/grafik.
+// compact: kartu sempit; tautan hanya "→" supaya teks status tidak terpotong.
 export default function Tile({
   to,
   icon: Icon,
@@ -25,6 +26,7 @@ export default function Tile({
   statusTone = 'text-muted-foreground',
   solid = false,
   visual = false,
+  compact = false,
   className = '',
   children,
 }) {
@@ -62,7 +64,7 @@ export default function Tile({
             soft,
           )}
         >
-          Lihat detail →
+          {compact ? '→' : 'Lihat detail →'}
         </Link>
       </CardFooter>
     </Card>

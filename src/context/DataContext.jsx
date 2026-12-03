@@ -192,6 +192,35 @@ export function DataProvider({ children }) {
   const setDeviceMeta = (deviceId, meta) =>
     change((s) => ({ ...s, deviceMeta: { ...s.deviceMeta, [deviceId]: { ...s.deviceMeta[deviceId], ...meta } } }))
 
+  // Hapus gelang dari daftar terdaftar (dan dari penugasan). Mode demo ikut menghapus data
+  // contohnya; mode firebase hanya berhenti membaca path-nya (tidak menulis ke Firebase).
+  const removeDevice = (deviceId) =>
+    change((s) => {
+      const drop = (obj) => Object.fromEntries(Object.entries(obj || {}).filter(([id]) => id !== deviceId))
+      return {
+        ...s,
+        deviceMeta: drop(s.deviceMeta),
+        users: s.users.map((u) => ({ ...u, device_ids: u.device_ids.filter((id) => id !== deviceId) })),
+        ...(DEMO && { devices: drop(s.devices), eventsByDevice: drop(s.eventsByDevice) }),
+      }
+    })
+
+  // Impor kejadian dari CSV (mode demo). ID yang sudah ada dilewati. Mengembalikan jumlah yang ditambahkan.
+  function importEvents(list) {
+    // ID SOS harus unik di semua gelang (dipakai ?sos=ID untuk membuka detail).
+    const taken = new Set(Object.values(store.eventsByDevice || {}).flatMap((evs) => Object.keys(evs)))
+    const fresh = list.filter(({ id, deviceId }) => store.deviceMeta[deviceId] && !taken.has(id) && taken.add(id))
+    change((s) => {
+      const eventsByDevice = { ...s.eventsByDevice }
+      for (const { id, deviceId, ...e } of fresh) {
+        if (eventsByDevice[deviceId]?.[id]) continue
+        eventsByDevice[deviceId] = { ...eventsByDevice[deviceId], [id]: e }
+      }
+      return { ...s, eventsByDevice }
+    })
+    return fresh.length
+  }
+
   // id satu notifikasi, atau array id (mis. semua notifikasi milik pengguna ini)
   const markNotificationRead = (ids) => {
     const set = new Set([ids].flat())
@@ -296,6 +325,8 @@ export function DataProvider({ children }) {
     upsertUser,
     removeUser,
     setDeviceMeta,
+    removeDevice,
+    importEvents,
     markNotificationRead,
     addNotification,
     sendMessage,
