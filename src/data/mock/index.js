@@ -20,7 +20,15 @@ export function createMockState(now = Date.now()) {
     notifications: createNotifications(now),
     conversations: createConversations(now),
     integrations: createIntegrations(),
-    settings: { simRunning: true, simIntervalMs: 2000, simRandomSos: true, maintenance: false },
+    settings: {
+      simRunning: true,
+      simIntervalMs: 2000,
+      simRandomSos: true,
+      maintenance: false,
+      bpmLow: 50,
+      bpmHigh: 110,
+      offlineTimeoutS: 60,
+    },
   }
 }
 

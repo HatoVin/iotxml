@@ -10,7 +10,8 @@ import {
   YAxis,
 } from 'recharts'
 import PillSelect from './PillSelect'
-import { BPM_HIGH, BPM_LOW, formatClock, isBpmOut } from '../utils/format'
+import { formatClock } from '../utils/format'
+import { useBpmLimits } from '../hooks/useBpmLimits'
 
 // Warna dari index.css supaya ikut tema terang/gelap.
 const COLOR = {
@@ -23,8 +24,8 @@ const COLOR = {
 }
 
 // Satu batang BPM: hijau normal, merah di luar batas, gelap saat disorot.
-function BpmBar({ x, y, width, height, payload, isActive }) {
-  const fill = isActive ? COLOR.active : isBpmOut(payload.bpm) ? COLOR.out : COLOR.normal
+function BpmBar({ x, y, width, height, payload, isActive, isOut }) {
+  const fill = isActive ? COLOR.active : isOut(payload.bpm) ? COLOR.out : COLOR.normal
   const r = Math.min(3, width / 2)
   return (
     <path
@@ -47,6 +48,7 @@ function BpmTooltip({ active, payload }) {
 
 // Riwayat BPM, dikumpulkan di client dari update devices/<id>.
 export default function BpmChart({ data }) {
+  const { lo: BPM_LOW, hi: BPM_HIGH } = useBpmLimits()
   const [range, setRange] = useState('30')
   const shown = data.slice(-Number(range))
 
@@ -79,6 +81,7 @@ export default function BpmChart({ data }) {
 
 // Grafik batang dengan garis batas; tingginya ditentukan className.
 function Plot({ data, className }) {
+  const { lo: BPM_LOW, hi: BPM_HIGH, isOut } = useBpmLimits()
   if (data.length === 0) {
     return (
       <p className={`grid place-items-center text-sm text-muted-foreground ${className}`}>
@@ -110,7 +113,7 @@ function Plot({ data, className }) {
           <Bar
             dataKey="bpm"
             maxBarSize={14}
-            shape={BpmBar}
+            shape={(props) => <BpmBar {...props} isOut={isOut} />}
             isAnimationActive={false}
           />
           <ReferenceLine y={BPM_HIGH} stroke={COLOR.axis} strokeDasharray="3 4" />

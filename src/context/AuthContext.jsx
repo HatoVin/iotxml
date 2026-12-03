@@ -13,6 +13,8 @@ import {
   verifyOtpCode,
   writeSession,
 } from '../services/auth'
+import { setTimeZone } from '../utils/format'
+import { prefsOf } from '../utils/prefs'
 import { AuthContext } from './useAuth'
 import { useData } from './useData'
 
@@ -26,8 +28,18 @@ export function AuthProvider({ children }) {
 
   const account = users.find((u) => u.id === userId && u.status === 'active')
   const user = account
-    ? { id: account.id, name: account.name, email: account.email, username: account.username, role: account.role }
+    ? {
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        username: account.username,
+        phone: account.phone || '',
+        role: account.role,
+        prefs: prefsOf(account),
+      }
     : null
+  // Zona waktu tampilan mengikuti preferensi pengguna yang masuk (dipakai formatTime dkk.).
+  setTimeZone(user?.prefs.timezone)
 
   // Mengembalikan { error } | { otp: true } | { user }
   function signIn(login, password, remember, from = null) {
@@ -109,6 +121,8 @@ export function AuthProvider({ children }) {
     cancelOtp,
     signOut,
     register,
+    // Simpan sebagian preferensi pengguna yang sedang masuk
+    savePrefs: (patch) => account && upsertUser({ id: account.id, prefs: { ...account.prefs, ...patch } }),
     resetPassword,
   }
 

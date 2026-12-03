@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
-import ComingSoon from '../../components/ComingSoon'
 import ErrorPage from '../../components/ErrorPage'
 import DeviceSubtitle from '../../components/DeviceSubtitle'
 import DevicePicker, { ALL } from '../../components/DevicePicker'
@@ -20,6 +19,8 @@ import MonitoringPage from './MonitoringPage'
 import ReportsPage from './ReportsPage'
 import MessagesPage from '../MessagesPage'
 import AdminUsersPage from './AdminUsersPage'
+import HelpPage from '../HelpPage'
+import SettingsLayout from '../settings/SettingsLayout'
 
 const DETAIL = /^\/admin\/gelang\/([^/]+)(\/[^/]+)?\/?$/
 
@@ -104,8 +105,8 @@ export default function AdminLayout() {
         <Route path="integrasi" element={<IntegrationsPage />} />
         <Route path="pesan" element={<MessagesPage sosLink={(id) => `/admin/sos?sos=${id}`} />} />
         <Route path="pengguna" element={<AdminUsersPage />} />
-        <Route path="pengaturan/*" element={<ComingSoon title="Pengaturan" />} />
-        <Route path="bantuan" element={<ComingSoon title="Pusat Bantuan" />} />
+        <Route path="pengaturan/*" element={<SettingsLayout base="/admin/pengaturan" groups={ADMIN_GROUPS} />} />
+        <Route path="bantuan" element={<HelpPage base="/admin" />} />
         <Route path="gelang/:deviceId/*" element={<AdminDeviceDetail />} />
         <Route path="*" element={<ErrorPage code={404} embedded />} />
       </Routes>

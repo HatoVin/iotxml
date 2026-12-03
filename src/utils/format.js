@@ -12,10 +12,22 @@ export const TRIGGER_LABEL = {
   touch: 'Sentuhan',
 }
 
-// Batas BPM: di luar rentang ini + SOS → CRITICAL
+// Batas BPM bawaan (bisa diubah admin di Pengaturan > Sistem; baca lewat useBpmLimits).
 export const BPM_LOW = 50
 export const BPM_HIGH = 110
-export const isBpmOut = (bpm) => bpm < BPM_LOW || bpm > BPM_HIGH
+export const isBpmOut = (bpm, lo = BPM_LOW, hi = BPM_HIGH) => bpm < lo || bpm > hi
+// Bawaan timeout offline: gelang tanpa data selama ini dianggap offline.
+export const OFFLINE_TIMEOUT_S = 60
+
+// Zona waktu tampilan (Pengaturan > Akun). Dipasang AuthProvider dari preferensi pengguna.
+export const TIME_ZONES = {
+  'Asia/Jakarta': 'WIB (UTC+7)',
+  'Asia/Makassar': 'WITA (UTC+8)',
+  'Asia/Jayapura': 'WIT (UTC+9)',
+}
+let timeZone = 'Asia/Jakarta'
+export const setTimeZone = (tz) => void (timeZone = TIME_ZONES[tz] ? tz : 'Asia/Jakarta')
+export const getTimeZone = () => timeZone
 
 const COMPASS_LABEL = {
   N: 'Utara',
@@ -41,6 +53,7 @@ export function formatTime(ms) {
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone,
   })
 }
 
@@ -49,6 +62,7 @@ export const formatClock = (ms) =>
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
+    timeZone,
   })
 
 export function timeAgo(ms) {

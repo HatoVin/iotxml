@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createBpmHistory, createMockState } from '../data/mock'
 import { MAX_POINTS, tick } from '../data/simulator'
 import { clearStore, loadStore, saveStore } from '../data/storage'
+import { OFFLINE_TIMEOUT_S } from '../utils/format'
 import { eventStatus, isEventOpen } from '../utils/status'
 import { DataContext } from './useData'
 
@@ -60,6 +61,13 @@ export function DataProvider({ children }) {
   const [remote, setRemote] = useState({ devices: {}, eventsByDevice: {} })
   const [connection, setConnection] = useState(DEMO ? 'demo' : 'connecting')
   const [connectionError, setConnectionError] = useState(null)
+  // Jam untuk timeout offline: gelang yang lama tidak mengirim data dianggap offline
+  // walaupun data terakhirnya masih ONLINE (gelang mati tidak sempat menulis OFFLINE).
+  const [clock, setClock] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 5000)
+    return () => clearInterval(timer)
+  }, [])
 
   const deviceIds = useMemo(() => Object.keys(store.deviceMeta).sort(), [store.deviceMeta])
   const { simRunning, simIntervalMs } = store.settings
@@ -114,8 +122,14 @@ export function DataProvider({ children }) {
 
   // ---- Data efektif ----
   // Gelang terdaftar yang belum mengirim data tampil sebagai NO_DATA (offline abu-abu).
+  const timeoutMs = (store.settings.offlineTimeoutS ?? OFFLINE_TIMEOUT_S) * 1000
+  const now = Math.max(clock, ...deviceIds.map((id) => (DEMO ? store.devices[id] : remote.devices[id])?.last_seen_ms || 0))
   const devices = Object.fromEntries(
-    deviceIds.map((id) => [id, (DEMO ? store.devices[id] : remote.devices[id]) ?? NO_DATA]),
+    deviceIds.map((id) => {
+      const d = (DEMO ? store.devices[id] : remote.devices[id]) ?? NO_DATA
+      const stale = d.status === 'ONLINE' && now - (d.last_seen_ms || 0) > timeoutMs
+      return [id, stale ? { ...d, status: 'OFFLINE' } : d]
+    }),
   )
 
   const eventsByDevice = useMemo(() => {

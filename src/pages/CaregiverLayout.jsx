@@ -2,7 +2,6 @@ import { Watch } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import AppShell from '../components/AppShell'
-import ComingSoon from '../components/ComingSoon'
 import DeviceSubtitle from '../components/DeviceSubtitle'
 import DevicePicker from '../components/DevicePicker'
 import DeviceView from '../components/DeviceView'
@@ -13,6 +12,8 @@ import { useRespond } from '../components/sos/useRespond'
 import { useAuth } from '../context/useAuth'
 import { useData } from '../context/useData'
 import { CAREGIVER_GROUPS, itemOf } from '../menu'
+import HelpPage from './HelpPage'
+import SettingsLayout from './settings/SettingsLayout'
 import { conversationsFor, isUnread } from '../utils/scope'
 import MessagesPage from './MessagesPage'
 import MyDeviceDetailPage from './MyDeviceDetailPage'
@@ -104,8 +105,8 @@ function CaregiverShell() {
         <Route path="detak-jantung" element={<Navigate to="/?tab=analitik" replace />} />
         <Route path="orientasi" element={<Navigate to="/?tab=analitik" replace />} />
         <Route path="perangkat" element={<Navigate to={deviceId ? `/gelang-saya/${deviceId}` : '/gelang-saya'} replace />} />
-        <Route path="pengaturan/*" element={<ComingSoon title="Pengaturan" />} />
-        <Route path="bantuan" element={<ComingSoon title="Pusat Bantuan" />} />
+        <Route path="pengaturan/*" element={<SettingsLayout base="/pengaturan" groups={CAREGIVER_GROUPS} />} />
+        <Route path="bantuan" element={<HelpPage />} />
         <Route
           path="*"
           element={

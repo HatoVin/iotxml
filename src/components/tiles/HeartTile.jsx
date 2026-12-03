@@ -1,15 +1,16 @@
 import { HeartPulse } from 'lucide-react'
 import HeartLine from '../HeartLine'
 import Tile, { TileValue } from '../Tile'
-import { formatBpm, isBpmOut } from '../../utils/format'
+import { formatBpm } from '../../utils/format'
+import { useBpmLimits } from '../../hooks/useBpmLimits'
 
-function bpmStatus(device) {
+function bpmStatus(device, { lo, hi, isOut }) {
   if (device?.bpm == null) return ['Belum ada data']
   if (device.status !== 'ONLINE') {
     return [device.bpm_valid ? 'Data terakhir sebelum offline' : 'Offline, BPM tidak terbaca']
   }
   if (!device.bpm_valid) return ['Tidak stabil', 'text-high']
-  if (isBpmOut(device.bpm)) return ['Valid, di luar batas 50–110', 'text-crit']
+  if (isOut(device.bpm)) return [`Valid, di luar batas ${lo}–${hi}`, 'text-crit']
   return ['Valid, normal', 'text-ok']
 }
 
@@ -24,7 +25,7 @@ function summary(values) {
 
 // Kartu terbesar: angka BPM + garis 30 data terakhir + ringkasannya.
 export default function HeartTile({ device, bpmHistory, className }) {
-  const [status, tone] = bpmStatus(device)
+  const [status, tone] = bpmStatus(device, useBpmLimits())
   const points = bpmHistory.slice(-30)
   const values = points.map((p) => p.bpm)
   const live = device?.status === 'ONLINE' && device.bpm_valid
