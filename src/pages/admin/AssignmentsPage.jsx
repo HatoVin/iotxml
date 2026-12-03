@@ -1,4 +1,5 @@
-import { Link2, Pencil, Trash2, Watch } from 'lucide-react'
+import { Pencil, Trash2, Watch } from 'lucide-react'
+import ConnectDeviceDialog from '../../components/connect/ConnectDeviceDialog'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -19,11 +20,7 @@ export default function AssignmentsPage() {
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
 
-  const connect = (
-    <Button size="sm" className="cursor-pointer" onClick={() => toast.info('Langkah menghubungkan gelang dibuat di tahap berikutnya.')}>
-      <Link2 /> Hubungkan Gelang
-    </Button>
-  )
+  const connect = <ConnectDeviceDialog detailPath={(id) => `/admin/gelang/${id}/perangkat`} />
 
   return (
     <section className="grid gap-3 rounded-xl border bg-card p-4">
@@ -78,7 +75,7 @@ export default function AssignmentsPage() {
                       <Button variant="ghost" size="icon" className="size-8 cursor-pointer" aria-label={`Edit ${id}`} onClick={() => setEditing(id)}>
                         <Pencil />
                       </Button>
-                      <Button variant="ghost" size="icon" className="size-8 cursor-pointer text-destructive" aria-label={`Hapus ${id}`} onClick={() => setDeleting(id)}>
+                      <Button variant="ghost" size="icon" className="size-8 cursor-pointer text-crit hover:text-crit" aria-label={`Hapus ${id}`} onClick={() => setDeleting(id)}>
                         <Trash2 />
                       </Button>
                     </TableCell>
