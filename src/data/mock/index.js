@@ -6,7 +6,7 @@ import { createNotifications } from './notifications'
 import { SAMPLE_SOS } from './options'
 import { createUsers } from './users'
 
-export const STORE_VERSION = 3 // naik jika bentuk data berubah; data lama di localStorage diabaikan
+export const STORE_VERSION = 4 // naik jika bentuk data berubah; data lama di localStorage diabaikan
 
 // Seluruh state awal mode demo. Waktu dihitung mundur dari `now`.
 export function createMockState(now = Date.now()) {

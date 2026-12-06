@@ -95,6 +95,7 @@ export function DataProvider({ children }) {
       stop = subscribe(idsKey.split(',').filter(Boolean), {
         onDevice: (id, data) => {
           setConnection('connected')
+          setConnectionError(null)
           setRemote((r) => ({ ...r, devices: { ...r.devices, [id]: data } }))
           if (data?.bpm_valid && data.bpm > 0) {
             setState((st) => ({
@@ -127,8 +128,19 @@ export function DataProvider({ children }) {
   const devices = Object.fromEntries(
     deviceIds.map((id) => {
       const d = (DEMO ? store.devices[id] : remote.devices[id]) ?? NO_DATA
-      const stale = d.status === 'ONLINE' && now - (d.last_seen_ms || 0) > timeoutMs
-      return [id, stale ? { ...d, status: 'OFFLINE' } : d]
+      const hasData = Boolean(d.last_seen_ms && d.last_seen_ms > 0)
+      const stale = hasData && now - d.last_seen_ms > timeoutMs
+      if (!stale) return [id, { ...d, stale: false}]
+      return [
+              id,
+              {
+                ...d,
+                status: 'OFFLINE',
+                stale: true,
+                last_sos_active: Boolean(d.sos_active),
+                sos_active: false,
+              },
+            ]
     }),
   )
 
@@ -150,14 +162,68 @@ export function DataProvider({ children }) {
   function updateEvent(deviceId, eventId, patch) {
     const full = { ...patch }
     if (full.status) full.acknowledged = full.status !== 'triggered'
-    change((s) => {
-      if (!DEMO) {
+
+    if (!DEMO) {
+      const currentEvents = eventsByDevice[deviceId] || {}
+      const nextEvents = {
+        ...currentEvents,
+        [eventId]: { ...currentEvents[eventId], ...full },
+      }
+      const stillOpen = Object.values(nextEvents).some(isEventOpen)
+      const clearDeviceSos = !stillOpen
+
+      // Optimistic update di state lokal agar UI langsung berubah
+      change((s) => {
         const prev = s.eventPatches[deviceId] || {}
         return {
           ...s,
-          eventPatches: { ...s.eventPatches, [deviceId]: { ...prev, [eventId]: { ...prev[eventId], ...full } } },
+          eventPatches: {
+            ...s.eventPatches,
+            [deviceId]: { ...prev, [eventId]: { ...prev[eventId], ...full } },
+          },
         }
+      })
+      if (clearDeviceSos) {
+        setRemote((r) => {
+          const dev = r.devices[deviceId]
+          if (!dev) return r
+          return {
+            ...r,
+            devices: {
+              ...r.devices,
+              [deviceId]: { ...dev, sos_active: false, urgency: 'NORMAL' },
+            },
+          }
+        })
       }
+
+      // Write-back ke Firebase RTDB secara asinkron
+      import('../data/firebaseSource')
+        .then(({ writeEventPatch }) => writeEventPatch(deviceId, eventId, full, clearDeviceSos))
+        .then(() => {
+          setConnectionError(null)
+          // Bersihkan patch lokal yang sudah tersinkron agar update penanggap lain tidak tertimpa
+          change((s) => {
+            const devPatches = s.eventPatches[deviceId]
+            const evPatch = devPatches?.[eventId]
+            if (!evPatch) return s
+            const remaining = { ...evPatch }
+            for (const [k, v] of Object.entries(full)) {
+              if (remaining[k] === v) delete remaining[k]
+            }
+            const nextDevPatches = { ...devPatches }
+            if (Object.keys(remaining).length === 0) delete nextDevPatches[eventId]
+            else nextDevPatches[eventId] = remaining
+            return { ...s, eventPatches: { ...s.eventPatches, [deviceId]: nextDevPatches } }
+          })
+        })
+        .catch((err) => {
+          setConnectionError(err?.message || 'Gagal menulis perubahan ke Firebase.')
+        })
+      return
+    }
+
+    change((s) => {
       const events = { ...s.eventsByDevice[deviceId], [eventId]: { ...s.eventsByDevice[deviceId][eventId], ...full } }
       // Alarm gelang padam hanya kalau semua kejadiannya sudah selesai / alarm palsu.
       const stillOpen = Object.values(events).some(isEventOpen)
@@ -171,6 +237,7 @@ export function DataProvider({ children }) {
       }
     })
   }
+
 
   function acknowledge(deviceId, eventId, userId) {
     updateEvent(deviceId, eventId, {

@@ -2,6 +2,7 @@
 // tone: netral (belum ada data / offline) | hijau | amber | merah
 export function sosState(device, pending) {
   if (!device) return { label: 'Belum ada data', tone: 'neutral', active: false }
+  if (device.stale) return { label: 'Data Kedaluwarsa', tone: 'neutral', active: false, stale: true}
   if (device.sos_active) {
     return {
       label: 'SOS aktif',
@@ -37,3 +38,24 @@ export const eventStatus = (e) => e.status || (e.acknowledged ? 'acknowledged' :
 
 // Kejadian masih terbuka (alarm belum boleh padam) selama belum selesai atau alarm palsu.
 export const isEventOpen = (e) => ['triggered', 'acknowledged'].includes(eventStatus(e))
+
+// Daftar gangguan sensor saat perangkat ONLINE (BPM atau IMU tidak valid).
+export function sensorFaults(device) {
+  if (!device || device.status !== 'ONLINE' || device.stale) return []
+  const faults = []
+  if (device.bpm_valid === false) {
+    faults.push({
+      key: 'bpm',
+      sensor: 'Sensor Detak Jantung (MAX30102)',
+      detail: 'Pembacaan BPM tidak valid — periksa posisi sensor pada pergelangan.',
+    })
+  }
+  if (device.imu_valid === false) {
+    faults.push({
+      key: 'imu',
+      sensor: 'Sensor IMU (GY-87 / MPU6050)',
+      detail: 'Pembacaan orientasi/gestur tidak valid — deteksi gestur SOS mungkin terganggu.',
+    })
+  }
+  return faults
+}

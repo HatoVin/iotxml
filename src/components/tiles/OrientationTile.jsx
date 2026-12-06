@@ -13,23 +13,30 @@ const deg = (v) => (v == null ? '—' : `${Math.round(v)}°`)
 
 // Kompas kecil + heading, roll, dan pitch.
 export default function OrientationTile({ device, className }) {
-  const heading = device?.heading_deg
+  const imuFault = device?.status === 'ONLINE' && device?.imu_valid === false
+  const heading = imuFault ? null : device?.heading_deg
+  const status = imuFault
+    ? 'Gangguan sensor IMU (tidak valid)'
+    : heading == null
+      ? 'Belum ada data'
+      : compassLabel(device.compass_dir)
 
   return (
     <Tile
       to="/orientasi"
       icon={Compass}
       label="Orientasi"
-      status={heading == null ? 'Belum ada data' : compassLabel(device.compass_dir)}
+      status={status}
+      statusTone={imuFault ? 'text-high' : undefined}
       visual
-      className={className}
+      className={imuFault ? `border-high/40 ${className}` : className}
     >
       <div className="flex h-full items-center gap-4">
         <MiniCompass heading={heading} />
         <TileValue>{deg(heading)}</TileValue>
         <dl className="ml-auto grid gap-2 text-sm">
-          <Tilt label="Roll" value={device?.roll_deg} />
-          <Tilt label="Pitch" value={device?.pitch_deg} />
+          <Tilt label="Roll" value={imuFault ? null : device?.roll_deg} />
+          <Tilt label="Pitch" value={imuFault ? null : device?.pitch_deg} />
         </dl>
       </div>
     </Tile>

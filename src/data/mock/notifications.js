@@ -9,7 +9,7 @@ const allNotifications = (now) => [
   {
     id: 'ntf-6',
     type: 'sos',
-    title: 'SOS kritis dari Bu Sari',
+    title: 'SOS kritis dari Partisipan-01',
     body: 'Gestur Triple Wrist Twist, BPM 118.',
     device_id: 'wristband-01',
     event_id: 'SOS-1060',
@@ -20,7 +20,7 @@ const allNotifications = (now) => [
   {
     id: 'ntf-5',
     type: 'sos',
-    title: 'SOS dari Bu Ani',
+    title: 'SOS dari Partisipan-05',
     body: 'Sensor sentuh ditekan, BPM 96.',
     device_id: 'wristband-05',
     event_id: 'SOS-1059',
@@ -31,7 +31,7 @@ const allNotifications = (now) => [
   {
     id: 'ntf-4',
     type: 'battery',
-    title: 'Baterai gelang Bu Wati lemah',
+    title: 'Baterai gelang Partisipan-03 lemah',
     body: 'Sisa 12%. Minta keluarga mengisi daya gelang.',
     device_id: 'wristband-03',
     audience: 'all',
@@ -41,7 +41,7 @@ const allNotifications = (now) => [
   {
     id: 'ntf-3',
     type: 'offline',
-    title: 'Gelang Pak Hadi offline',
+    title: 'Gelang Partisipan-02 offline',
     body: 'Tidak ada data sejak 2 jam lalu. Kondisi pemakai tidak diketahui.',
     device_id: 'wristband-02',
     audience: 'all',
@@ -60,7 +60,7 @@ const allNotifications = (now) => [
   {
     id: 'ntf-1',
     type: 'system',
-    title: 'Model gelang Bu Ani belum diperbarui',
+    title: 'Model gelang Partisipan-05 belum diperbarui',
     body: 'wristband-05 masih memakai rf-v1.1.',
     device_id: 'wristband-05',
     audience: 'admin',

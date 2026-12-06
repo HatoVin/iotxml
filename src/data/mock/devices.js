@@ -114,12 +114,12 @@ function sampleDevices(now) {
 
 // (usulan) device_meta/<deviceId>: nama pemakai, dipisah karena devices/ ditulis oleh gelang.
 export const createDeviceMeta = () => ({
-  'wristband-01': { wearer_name: 'Bu Sari' },
-  'wristband-02': { wearer_name: 'Pak Hadi' },
-  'wristband-03': { wearer_name: 'Bu Wati' },
-  'wristband-04': { wearer_name: 'Pak Joko' },
-  'wristband-05': { wearer_name: 'Bu Ani' },
-  'wristband-06': { wearer_name: 'Pak Budi' },
+  'wristband-01': { wearer_name: 'Partisipan-01' },
+  'wristband-02': { wearer_name: 'Partisipan-02' },
+  'wristband-03': { wearer_name: 'Partisipan-03' },
+  'wristband-04': { wearer_name: 'Partisipan-04' },
+  'wristband-05': { wearer_name: 'Partisipan-05' },
+  'wristband-06': { wearer_name: 'Partisipan-06' },
 })
 
 // Riwayat BPM untuk grafik (di Firebase hanya ada nilai terakhir). Tidak disimpan; dibuat ulang saat dimuat.

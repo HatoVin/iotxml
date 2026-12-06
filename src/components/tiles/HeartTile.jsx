@@ -9,7 +9,7 @@ function bpmStatus(device, { lo, hi, isOut }) {
   if (device.status !== 'ONLINE') {
     return [device.bpm_valid ? 'Data terakhir sebelum offline' : 'Offline, BPM tidak terbaca']
   }
-  if (!device.bpm_valid) return ['Tidak stabil', 'text-high']
+  if (!device.bpm_valid) return ['Gangguan sensor BPM (tidak valid)', 'text-high']
   if (isOut(device.bpm)) return [`Valid, di luar batas ${lo}–${hi}`, 'text-crit']
   return ['Valid, normal', 'text-ok']
 }
