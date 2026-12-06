@@ -17,7 +17,7 @@ export default function StepDetails({ form, setForm, errors, fixedCaregiver }) {
         <p className="text-xs text-muted-foreground">Harus sama persis dengan ID yang ditulis di firmware gelang.</p>
       </FormField>
       <FormField id="c-wearer" label="Nama pemakai" error={errors.wearer}>
-        <TextInput id="c-wearer" value={form.wearer} onChange={set('wearer')} error={errors.wearer} placeholder="Contoh: Bu Sari" maxLength={60} />
+        <TextInput id="c-wearer" value={form.wearer} onChange={set('wearer')} error={errors.wearer} placeholder="Contoh: Partisipan-01" maxLength={60} />
       </FormField>
       <div className="grid gap-2">
         <Label htmlFor="c-caregiver">Penanggap</Label>

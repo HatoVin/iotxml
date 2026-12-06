@@ -14,11 +14,18 @@ const RING = {
 
 function statusText(device, pending, { tone, active }) {
   if (!device) return 'Menunggu data gelang'
+  if (device.stale) {
+    if (pending > 0) return `Gelang offline · ${pending} SOS lama menunggu`
+    return device.last_sos_active
+      ? 'Data kedaluwarsa · status SOS terakhir tidak live'
+      : 'Gelang offline · Data kedaluwarsa'
+  }
   if (tone === 'neutral') return 'Gelang offline'
   const offline = device.status !== 'ONLINE' ? ', data terakhir' : ''
   if (pending > 0) return `${pending} SOS menunggu${offline}`
   return active ? `SOS sudah ditanggapi${offline}` : 'Tidak ada SOS menunggu'
 }
+
 
 // Kartu darurat: netral saat aman, tint amber saat perlu perhatian, penuh + berdenyut saat SOS aktif.
 export default function StatusTile({ device, pending, className }) {
@@ -30,7 +37,7 @@ export default function StatusTile({ device, pending, className }) {
     <Tile
       to="/riwayat-sos"
       label="Status SOS"
-      action={device && <StatusBadge urgency={device.urgency} offline={state.tone === 'neutral'} />}
+      action={device && <StatusBadge urgency={device.urgency} offline={state.tone === 'neutral'} stale={Boolean(device.stale)} />}
       status={statusText(device, pending, state)}
       statusTone={state.tone === 'high' ? 'text-high' : undefined}
       solid={surface.solid}

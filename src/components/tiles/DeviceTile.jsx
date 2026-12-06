@@ -18,7 +18,13 @@ export default function DeviceTile({ device, events, className }) {
       to="/perangkat"
       icon={Watch}
       label="Perangkat"
-      status={device?.last_seen_ms ? timeAgo(device.last_seen_ms) : 'Belum ada data'}
+      status={
+        device?.stale
+          ? `Data kedaluwarsa · ${timeAgo(device.last_seen_ms)}`
+          : device?.last_seen_ms
+            ? timeAgo(device.last_seen_ms)
+            : 'Belum ada data'
+      }
       visual
       className={cn(device && !online && 'bg-offline-soft', className)}
     >

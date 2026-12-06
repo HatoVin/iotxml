@@ -17,7 +17,7 @@ export default function StepWait({ deviceId, startedAt }) {
         <CircleCheck size={44} className="text-ok" />
         <p className="text-lg font-semibold">Terhubung</p>
         <p className="text-sm text-muted-foreground">
-          {deviceId} mengirim data: BPM {formatBpm(d.bpm, d.bpm_valid)}, baterai {d.battery_pct ?? '—'}%.
+          {deviceId} mengirim data: BPM {formatBpm(d.bpm, d.bpm_valid)}, baterai {d.battery_pct == null ? 'N/A' : `${d.battery_pct}%`}.
         </p>
       </div>
     )

@@ -68,7 +68,7 @@ export default function AssignmentsPage() {
                       </span>
                     </TableCell>
                     <TableCell className={cn('tabular-nums', low && 'font-medium text-high')}>
-                      {d?.battery_pct == null ? '—' : `${d.battery_pct}%${low ? ', lemah' : ''}`}
+                      {d?.battery_pct == null ? 'N/A' : `${d.battery_pct}%${low ? ', lemah' : ''}`}
                     </TableCell>
                     <TableCell>{holder ? holder.name : <span className="text-high">Belum ditugaskan</span>}</TableCell>
                     <TableCell className="text-right">

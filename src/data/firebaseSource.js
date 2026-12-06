@@ -1,4 +1,4 @@
-import { limitToLast, onValue, orderByChild, query, ref } from 'firebase/database'
+import { limitToLast, onValue, orderByChild, query, ref, update } from 'firebase/database'
 import { db, isFirebaseConfigured } from '../firebase'
 
 // Mode firebase: HANYA MEMBACA devices/<id> dan sos_events/<id> lewat onValue.
@@ -23,4 +23,24 @@ export function subscribe(deviceIds, { onDevice, onEvents, onError }) {
     ),
   ])
   return () => stops.forEach((stop) => stop())
+}
+
+export async function writeEventPatch(deviceId, eventId, patch, clearDeviceSos = false) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Konfigurasi Firebase di .env belum diisi.')
+  }
+
+  const updates = {}
+  for (const [key, value] of Object.entries(patch || {})) {
+    if (value !== undefined) {
+      updates[`sos_events/${deviceId}/${eventId}/${key}`] = value
+    }
+  }
+  if (clearDeviceSos) {
+    updates[`devices/${deviceId}/sos_active`] = false
+    updates[`devices/${deviceId}/urgency`] = 'NORMAL'
+  }
+  if (Object.keys(updates).length === 0) return
+
+  await update(ref(db), updates)
 }

@@ -11,8 +11,8 @@ function groups(device, events, deviceId) {
       title: 'Perangkat',
       rows: [
         ['ID perangkat', deviceId],
-        ['Status', device.status === 'ONLINE' ? 'Online' : 'Offline'],
-        ['Baterai', show(device.battery_pct, '%')],
+        ['Status', device.stale ? 'Offline (Data kedaluwarsa)' : device.status === 'ONLINE' ? 'Online' : 'Offline'],
+        ['Baterai', device.battery_pct == null ? 'N/A (Tanpa Sensor ADC)' : show(device.battery_pct, '%')],
         ['Terakhir terlihat', timeAgo(device.last_seen_ms)],
         ['Waktu data terakhir', formatTime(device.last_seen_ms)],
       ],
@@ -21,7 +21,11 @@ function groups(device, events, deviceId) {
       title: 'Kondisi pengguna',
       rows: [
         ['Detak jantung', show(device.bpm, ' BPM')],
-        ['Pembacaan BPM', yesNo(device.bpm_valid, 'Valid', 'Tidak stabil')],
+        ['Pembacaan BPM', yesNo(device.bpm_valid, 'Valid', 'Tidak valid (Gangguan sensor)')],
+        [
+          'Pembacaan IMU',
+          device.imu_valid === false ? 'Tidak valid (Gangguan sensor)' : device.imu_valid === true ? 'Valid' : '-',
+        ],
         ['SOS', yesNo(device.sos_active, 'Aktif', 'Tidak aktif')],
         ['Urgensi', device.urgency ? urgencyStyle(device.urgency).label : '-'],
       ],

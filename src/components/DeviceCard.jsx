@@ -47,7 +47,7 @@ export default function DeviceCard({ deviceId, to = `/admin/gelang/${deviceId}` 
         />
         <Field
           label="Baterai"
-          value={low ? <Badge variant="high">{device.battery_pct}%</Badge> : device.battery_pct == null ? '—' : `${device.battery_pct}%`}
+          value={low ? <Badge variant="high">{device.battery_pct}%</Badge> : device.battery_pct == null ? 'N/A' : `${device.battery_pct}%`}
           solid={surface.solid}
         />
         <Field label="Urgensi" value={urgencyStyle(device.urgency).label} solid={surface.solid} />

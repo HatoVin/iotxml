@@ -113,7 +113,7 @@ export default function MonitoringPage() {
                       {s.label}
                     </TableCell>
                     <TableCell className="tabular-nums">{formatBpm(d?.bpm, d?.bpm_valid)}</TableCell>
-                    <TableCell className="tabular-nums">{d?.battery_pct == null ? '—' : `${d.battery_pct}%`}</TableCell>
+                    <TableCell className="tabular-nums">{d?.battery_pct == null ? 'N/A' : `${d.battery_pct}%`}</TableCell>
                     <TableCell>{urgencyStyle(d?.urgency).label}</TableCell>
                     <TableCell>{caregiverOf(id)?.name || <span className="text-high">Belum ditugaskan</span>}</TableCell>
                     <TableCell className="whitespace-nowrap">{d?.last_seen_ms ? timeAgo(d.last_seen_ms) : '—'}</TableCell>

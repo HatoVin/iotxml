@@ -21,7 +21,7 @@ export function tick(store, history, rng, now, intervalMs, randomSos = true) {
       next.bpm = clamp(d.bpm + drift, 40, 160)
       nextHistory[id] = [...(history[id] || []), { t: now, bpm: next.bpm }].slice(-MAX_POINTS)
     }
-    if (rng() < 0.005) next.battery_pct = Math.max(1, d.battery_pct - 1)
+    if (d.battery_pct != null && rng() < 0.005) next.battery_pct = Math.max(1, d.battery_pct - 1)
     devices[id] = next
   }
 
