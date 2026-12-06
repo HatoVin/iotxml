@@ -154,4 +154,4 @@ src/
 
 ## Deploy
 
-Vercel men-deploy otomatis dari branch `main`. `vercel.json` mengarahkan semua path ke `index.html`, jadi memuat ulang halaman detail tidak menghasilkan 404. Isi variabel `VITE_*` di pengaturan *Environment Variables* Vercel, bukan di repo.
+Vercel men-deploy otomatis dari branch `main`. `vercel.json` mengarahkan semua path ke `index.html`, jadi memuat ulang halaman detail tidak menghasilkan 404. Isi variabel `VITE_*` di pengaturan *Environment Variables* Vercel, bukan di repo
