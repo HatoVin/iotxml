@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useData } from '../../context/useData'
+import { showSaved } from '../../utils/saved'
 
 // Admin menetapkan ulang penanggap untuk kejadian SOS yang belum ditanggapi.
 export default function AssignDialog({ event, onClose }) {
@@ -16,13 +16,14 @@ export default function AssignDialog({ event, onClose }) {
 }
 
 function Body({ event: e, onClose }) {
-  const { caregivers, caregiverOf, updateEvent, wearerOf, userName } = useData()
+  const { mode, caregivers, caregiverOf, updateEvent, wearerOf, userName } = useData()
   const [userId, setUserId] = useState(e.assigned_to || caregiverOf(e.deviceId)?.id || '')
+
+  const picked = caregivers.find((c) => c.id === userId)
 
   function submit(ev) {
     ev.preventDefault()
-    updateEvent(e.deviceId, e.id, { assigned_to: userId })
-    toast.success(`${e.id} ditugaskan ke ${userName(userId)}`)
+    showSaved(updateEvent(e.deviceId, e.id, { assigned_to: userId }), `${e.id} ditugaskan ke ${userName(userId)}`)
     onClose()
   }
 
@@ -48,6 +49,11 @@ function Body({ event: e, onClose }) {
             ))}
           </SelectContent>
         </Select>
+        {mode !== 'demo' && picked && !picked.device_ids.includes(e.deviceId) && (
+          <p className="text-xs text-high">
+            {picked.name} belum memegang {e.deviceId}, jadi belum bisa melihat SOS ini. Tugaskan gelangnya dulu di halaman Penugasan.
+          </p>
+        )}
       </div>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>

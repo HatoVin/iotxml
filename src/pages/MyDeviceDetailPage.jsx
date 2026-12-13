@@ -1,15 +1,16 @@
 import { useNavigate, useParams } from 'react-router-dom'
-import { toast } from 'sonner'
 import ConnectionCard from '../components/connect/ConnectionCard'
 import CompassCard from '../components/CompassCard'
 import ErrorPage from '../components/ErrorPage'
+import LocationPanel from '../components/map/LocationPanel'
 import { useData } from '../context/useData'
+import { showSaved } from '../utils/saved'
 import DevicePage from './DevicePage'
 
-// Detail satu gelang milik penanggap: koneksi (uji / putuskan), status, baterai, model, inferensi, kompas.
+// Detail satu gelang milik penanggap: koneksi (uji / putuskan), lokasi, status, baterai, model, inferensi, kompas.
 export default function MyDeviceDetailPage({ deviceIds }) {
   const { deviceId } = useParams()
-  const { devices, eventsOf, assignDevice } = useData()
+  const { mode, devices, eventsOf, assignDevice } = useData()
   const navigate = useNavigate()
   if (!deviceIds.includes(deviceId)) return <ErrorPage code={404} embedded />
 
@@ -19,17 +20,22 @@ export default function MyDeviceDetailPage({ deviceIds }) {
       <div className="xl:col-span-3">
         <ConnectionCard
           deviceId={deviceId}
-          remove={{
-            label: 'Putuskan',
-            description: 'Gelang dilepas dari daftarmu dan SOS-nya tidak lagi masuk ke akunmu. Admin bisa menugaskannya lagi.',
-            onConfirm: () => {
-              assignDevice(deviceId, null)
-              toast.success(`${deviceId} diputuskan dari akunmu`)
-              navigate('/gelang-saya')
-            },
-          }}
+          // Mode firebase: penugasan hanya bisa diubah admin
+          remove={
+            mode !== 'demo'
+              ? null
+              : {
+                  label: 'Putuskan',
+                  description: 'Gelang dilepas dari daftarmu dan SOS-nya tidak lagi masuk ke akunmu. Admin bisa menugaskannya lagi.',
+                  onConfirm: () => {
+                    showSaved(assignDevice(deviceId, null), `${deviceId} diputuskan dari akunmu`)
+                    navigate('/gelang-saya')
+                  },
+                }
+          }
         />
       </div>
+      <LocationPanel deviceId={deviceId} className="xl:col-span-3" />
       <div className="xl:col-span-2">
         <DevicePage device={device} events={eventsOf(deviceId)} deviceId={deviceId} />
       </div>

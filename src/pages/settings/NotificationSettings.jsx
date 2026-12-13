@@ -15,18 +15,15 @@ const NOTIFY = [
 
 export default function NotificationSettings() {
   const { user, savePrefs } = useAuth()
-  const { settings, setSettings, integrations } = useData()
+  const { settings, setSettings } = useData()
   const p = user.prefs
   const [form, setForm] = useState({
     notify: p.notify,
     alarmSound: settings.alarmSound !== false,
-    telegram: p.telegram,
-    dailyEmail: p.dailyEmail,
     lowBattery: p.lowBattery,
     offline: p.offline,
   })
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
-  const telegramReady = integrations.find((i) => i.id === 'telegram')?.connected
 
   function save() {
     const { alarmSound, ...prefs } = form
@@ -60,27 +57,13 @@ export default function NotificationSettings() {
       </fieldset>
 
       <div className="grid gap-3">
-        <h3 className="text-sm font-medium">Saluran dan peringatan</h3>
+        <h3 className="text-sm font-medium">Suara dan peringatan</h3>
         <SwitchRow
           id="n-sound"
           label="Suara alarm"
           description="Bunyi peringatan di browser ini selama ada SOS yang belum ditanggapi."
           checked={form.alarmSound}
           onChange={set('alarmSound')}
-        />
-        <SwitchRow
-          id="n-telegram"
-          label="Notifikasi Telegram"
-          description={`Kirim SOS ke Telegram (simulasi). ${telegramReady ? 'Integrasi Telegram tersambung.' : 'Integrasi Telegram belum disambungkan admin.'}`}
-          checked={form.telegram}
-          onChange={set('telegram')}
-        />
-        <SwitchRow
-          id="n-email"
-          label="Email ringkasan harian"
-          description={`Ringkasan SOS kemarin dikirim tiap pagi ke ${user.email} (simulasi).`}
-          checked={form.dailyEmail}
-          onChange={set('dailyEmail')}
         />
         <SwitchRow
           id="n-battery"

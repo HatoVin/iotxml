@@ -1,7 +1,5 @@
-import { ChevronDown, Cpu, MessagesSquare, Monitor, Phone, Search, Watch } from 'lucide-react'
+import { ChevronDown, Cpu, Monitor, Phone, Search, Watch } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '../context/useAuth'
 import { useBpmLimits } from '../hooks/useBpmLimits'
@@ -119,11 +117,6 @@ export default function HelpPage({ base = '' }) {
               </li>
             ))}
           </ul>
-          <Button asChild variant="outline">
-            <Link to={`${base}/pesan`}>
-              <MessagesSquare /> {admin ? 'Buka Pesan' : 'Kirim pesan ke admin'}
-            </Link>
-          </Button>
         </section>
       </div>
     </div>

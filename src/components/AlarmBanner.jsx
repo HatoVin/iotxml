@@ -1,10 +1,11 @@
-import { Siren } from 'lucide-react'
+import { MapPin, Siren } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { cn } from 'cn'
 import { useData } from '../context/useData'
 import { useNow } from '../hooks/useNow'
 import { TRIGGER_LABEL, formatBpm, timeAgo, urgencyStyle } from '../utils/format'
+import { validLocation } from '../utils/location'
 
 // Kritis dulu, lalu yang terbaru.
 const mostUrgent = (events) =>
@@ -14,10 +15,10 @@ const mostUrgent = (events) =>
 
 // Banner alarm global: tampil selama ada SOS yang belum ditanggapi.
 // Suara dan tombol bisunya ada di header (AlarmSoundToggle).
-// onAck null = hanya lihat (admin) → tombol menuju log SOS.
-export default function AlarmBanner({ events, onAck, viewTo }) {
+// onAck null = hanya lihat (admin) → tombol menuju log SOS. mapTo(id) → peta gelang yang SOS.
+export default function AlarmBanner({ events, onAck, viewTo, mapTo }) {
   useNow()
-  const { wearerOf } = useData()
+  const { wearerOf, devices } = useData()
   if (!events.length) return null
 
   const e = mostUrgent(events)
@@ -34,7 +35,7 @@ export default function AlarmBanner({ events, onAck, viewTo }) {
       )}
     >
       <Siren className="size-4 shrink-0 motion-safe:animate-pulse" aria-hidden="true" />
-      <p className="min-w-0 flex-1 leading-snug sm:truncate">
+      <p className="min-w-56 flex-1 leading-snug sm:min-w-0 sm:truncate">
         <strong className="font-semibold">SOS {urgencyStyle(e.urgency).label.toLowerCase()}</strong>
         {' · '}
         {wearerOf(e.deviceId)}, {e.deviceId}
@@ -45,6 +46,13 @@ export default function AlarmBanner({ events, onAck, viewTo }) {
         {rest > 0 && <span className="font-medium"> · +{rest} SOS lain menunggu</span>}
       </p>
       <div className="flex items-center gap-1">
+        {mapTo && validLocation(devices[e.deviceId]?.location) && (
+          <Button asChild size="sm" variant="ghost" className="text-white hover:bg-white/15 hover:text-white dark:hover:bg-white/15">
+            <Link to={mapTo(e.deviceId)}>
+              <MapPin /> Lihat lokasi
+            </Link>
+          </Button>
+        )}
         {onAck ? (
           <Button
             type="button"

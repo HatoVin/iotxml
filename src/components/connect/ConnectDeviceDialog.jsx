@@ -44,17 +44,18 @@ function Wizard({ fixedCaregiver, detailPath, onClose }) {
   const [startedAt, setStartedAt] = useState(null)
   const state = startedAt ? waitState(devices[form.id], startedAt, now, connection) : null
 
-  function next() {
+  async function next() {
     if (step === 0) {
       const found = { id: validateDeviceId(form.id, deviceIds), wearer: form.wearer.trim() ? null : 'Nama pemakai wajib diisi.' }
       setErrors(found)
       if (found.id || found.wearer) return
       setStep(1)
     } else if (step === 1) {
-      registerDevice(form.id, {
+      const { error } = await registerDevice(form.id, {
         wearer: form.wearer.trim(),
         caregiverId: fixedCaregiver?.id || (form.caregiver === NONE ? null : form.caregiver),
       })
+      if (error) toast.error(`Penanggap belum tersimpan: ${error}`)
       setStartedAt(Date.now())
       setStep(2)
     }

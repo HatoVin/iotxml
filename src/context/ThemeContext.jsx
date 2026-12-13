@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { FONTS } from './fonts'
 import { THEMES } from './themes'
 import { ThemeContext } from './useTheme'
 
@@ -23,13 +22,12 @@ function readLastLight() {
   }
 }
 
-// Tema (Palet Hijau bawaan, Terang, Gelap) dan font, disimpan di browser ini.
-// Kelas/atribut awal dipasang skrip di index.html supaya tidak berkedip.
+// Tema (Palet Hijau bawaan, Terang, Gelap), disimpan di browser ini.
+// Kelas awal dipasang skrip di index.html supaya tidak berkedip.
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(readTheme)
   // Tombol bulan/matahari di header: gelap ↔ tema terang terakhir (Palet atau Terang).
   const [lastLight, setLastLight] = useState(() => (readTheme() === 'dark' ? readLastLight() : readTheme()))
-  const [font, setFontState] = useState(() => (FONTS[root.dataset.font] ? root.dataset.font : 'figtree'))
 
   function setTheme(next) {
     const value = THEMES[next] ? next : 'palet'
@@ -43,14 +41,6 @@ export function ThemeProvider({ children }) {
     setThemeState(value)
   }
 
-  function setFont(next) {
-    const value = FONTS[next] ? next : 'figtree'
-    if (value === 'figtree') delete root.dataset.font
-    else root.dataset.font = value
-    remember('sos-font', value)
-    setFontState(value)
-  }
-
   const dark = theme === 'dark'
   const value = {
     theme,
@@ -58,8 +48,6 @@ export function ThemeProvider({ children }) {
     dark,
     lastLight,
     toggle: () => setTheme(dark ? lastLight : 'dark'),
-    font,
-    setFont,
   }
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

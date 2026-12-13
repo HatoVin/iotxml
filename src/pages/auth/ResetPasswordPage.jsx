@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { FormField, PasswordInput } from '../../components/FormField'
 import { useAuth } from '../../context/useAuth'
+import { useData } from '../../context/useData'
 import { PASSWORD_MIN, validatePassword } from '../../services/auth'
 import AuthLayout, { AuthHeading } from './AuthLayout'
 
-// Membuat password baru dari tautan reset (simulasi: email ada di parameter tautan).
+// Mode demo: membuat password baru dari tautan reset (email ada di parameter tautan).
+// Mode firebase memakai halaman reset milik Firebase yang dibuka dari email.
 export default function ResetPasswordPage() {
   const { resetPassword } = useAuth()
+  const { mode } = useData()
   const navigate = useNavigate()
   const email = useSearchParams()[0].get('email') || ''
   const [form, setForm] = useState({ password: '', confirm: '' })
@@ -35,6 +38,8 @@ export default function ResetPasswordPage() {
     toast.success('Password diperbarui. Silakan masuk dengan password baru.')
     navigate('/masuk', { replace: true })
   }
+
+  if (mode !== 'demo') return <Navigate to="/lupa-password" replace />
 
   return (
     <AuthLayout>

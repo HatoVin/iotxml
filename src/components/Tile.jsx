@@ -16,11 +16,13 @@ import { BasePathContext } from '../context/BasePathContext'
 // Link menutupi seluruh kartu; tombol di dalamnya memakai `relative z-10`.
 // solid: kartu berwarna penuh, jadi teksnya putih.
 // visual: isi mengisi sisa tinggi kartu, untuk gambar/grafik.
+// name: nama tetap untuk tautan bila label berubah-ubah.
 // compact: kartu sempit; tautan hanya "→" supaya teks status tidak terpotong.
 export default function Tile({
   to,
   icon: Icon,
   label,
+  name = label,
   action,
   status,
   statusTone = 'text-muted-foreground',
@@ -35,7 +37,7 @@ export default function Tile({
 
   return (
     <Card
-      data-tile={label}
+      data-tile={name}
       className={cn(
         'relative min-h-36 min-w-0 justify-between gap-2 py-3 shadow-none transition-colors hover:border-ring lg:min-h-0',
         solid && 'text-white',
@@ -58,7 +60,7 @@ export default function Tile({
         <div className={cn('min-w-0 text-sm sm:truncate', solid ? 'text-white' : statusTone)}>{status}</div>
         <Link
           to={base + to}
-          aria-label={`Lihat detail ${label}`}
+          aria-label={`Lihat detail ${name}`}
           className={cn(
             'shrink-0 text-xs after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50',
             soft,

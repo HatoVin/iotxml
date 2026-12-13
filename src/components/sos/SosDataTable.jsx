@@ -18,6 +18,7 @@ import DataTablePagination from '../data-table/DataTablePagination'
 import DataTableViewOptions from '../data-table/DataTableViewOptions'
 import EmptyState from '../EmptyState'
 import { useData } from '../../context/useData'
+import { showSaved } from '../../utils/saved'
 import { useNow } from '../../hooks/useNow'
 import { downloadText } from '../../utils/csv'
 import { EVENT_STATUS_LABEL, gestureLabel, urgencyStyle } from '../../utils/format'
@@ -82,9 +83,13 @@ export default function SosDataTable({ events, deviceIds, onOpen, extraColumns, 
 
   function resolveSelected() {
     const ok = selected.filter((e) => e.status === 'acknowledged')
-    ok.forEach((e) => updateEvent(e.deviceId, e.id, { status: 'resolved', resolved_at_ms: Date.now() }))
+    const ids = ok.map((e) => e.id)
+    const saved = Promise.all(
+      ok.map((e) => updateEvent(e.deviceId, e.id, { status: 'resolved', resolved_at_ms: Date.now() }, ids)),
+    ).then((results) => results.find((r) => r.error))
     const skipped = selected.length - ok.length
-    toast.success(
+    showSaved(
+      saved,
       `${ok.length} kejadian ditandai selesai` + (skipped ? `; ${skipped} dilewati (belum ditanggapi atau sudah ditutup)` : ''),
     )
     setRowSelection({})

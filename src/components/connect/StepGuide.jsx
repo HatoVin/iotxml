@@ -1,6 +1,6 @@
 import { Wifi } from 'lucide-react'
 import CopyField from './CopyField'
-import { DEVICE_FIELDS, EVENT_FIELDS, exampleDevice, firebaseUrl } from './firmware'
+import { COMMAND_FIELDS, DEVICE_FIELDS, EVENT_FIELDS, LOCATION_FIELDS, exampleDevice, firebaseUrl } from './firmware'
 
 // Langkah 2: yang perlu diisi tim Engineer di firmware gelang.
 export default function StepGuide({ deviceId }) {
@@ -20,7 +20,12 @@ export default function StepGuide({ deviceId }) {
         <summary className="cursor-pointer font-medium">Field yang wajib dikirim</summary>
         <div className="mt-3 grid gap-3">
           <FieldList title={`devices/${deviceId}`} rows={DEVICE_FIELDS} />
+          <FieldList title={`devices/${deviceId}/location`} rows={LOCATION_FIELDS} />
+          <FieldList title={`devices/${deviceId} (Cari gelang)`} rows={COMMAND_FIELDS} />
           <FieldList title={`sos_events/${deviceId}/<idKejadian>`} rows={EVENT_FIELDS} />
+          <p className="rounded-md bg-muted px-3 py-2 text-xs">
+            Kirim dengan <strong>update / PATCH</strong>, jangan set / PUT. PUT menimpa seluruh isi gelang, termasuk perintah Cari gelang.
+          </p>
           <CopyField label="Contoh isi devices/" value={exampleDevice(deviceId)} multiline />
         </div>
       </details>

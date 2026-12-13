@@ -20,7 +20,7 @@ const APP_TITLE = 'Smart SOS Dashboard'
 
 // Bingkai halaman untuk kedua peran: sidebar + header + banner alarm + isi.
 //   command: { groups, deviceIds, events, onDevice, onEvent } untuk palet Ctrl+K
-//   alarm:   { events, bannerEvents, onAck, viewTo } SOS yang belum ditanggapi.
+//   alarm:   { events, bannerEvents, onAck, viewTo, mapTo } SOS yang belum ditanggapi.
 //            bannerEvents (opsional) = yang ditampilkan di banner; halaman yang isinya sudah
 //            menonjolkan alarm yang sama tidak perlu banner (suara tetap berbunyi).
 export default function AppShell({ sidebar, title, subtitle, backTo, settingsTo, fixed, command, alarm, children }) {
@@ -72,18 +72,18 @@ export default function AppShell({ sidebar, title, subtitle, backTo, settingsTo,
           </div>
         </header>
 
-        {/* fixed = tidak bisa di-scroll; layar pendek (≤660 px, mis. zoom besar atau ada banner alarm)
+        {/* fixed = tidak bisa di-scroll; layar pendek (≤800 px, mis. zoom besar atau ada beberapa banner)
             boleh di-scroll supaya isi tidak terpotong. */}
         <div
           data-content
           className={cn(
             'flex min-h-0 flex-1 flex-col gap-3 p-3 sm:p-4',
             fixed
-              ? 'lg:overflow-hidden lg:[@media(max-height:660px)]:overflow-y-auto'
+              ? 'lg:overflow-hidden lg:[@media(max-height:800px)]:overflow-y-auto'
               : 'lg:overflow-y-auto',
           )}
         >
-          <AlarmBanner events={alarm.bannerEvents ?? alarm.events} onAck={alarm.onAck} viewTo={alarm.viewTo} />
+          <AlarmBanner events={alarm.bannerEvents ?? alarm.events} onAck={alarm.onAck} viewTo={alarm.viewTo} mapTo={alarm.mapTo} />
           <div className="min-h-0 flex-1">{children}</div>
         </div>
       </SidebarInset>

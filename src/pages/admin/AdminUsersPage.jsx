@@ -7,9 +7,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { MailPlus, UserPlus, Users, X } from 'lucide-react'
+import { UserPlus, Users, X } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -22,14 +21,16 @@ import { USER_COLUMNS } from '../../components/users/userColumns'
 import { ROLE_META, STATUS_META } from '../../components/users/userMeta'
 import { useAuth } from '../../context/useAuth'
 import { useData } from '../../context/useData'
+import { showSaved } from '../../utils/saved'
 
 const STATUS_OPTIONS = Object.entries(STATUS_META).map(([value, s]) => ({ value, label: s.label }))
 const ROLE_OPTIONS = Object.entries(ROLE_META).map(([value, r]) => ({ value, label: r.label, icon: r.icon }))
 
-// Pengguna: tabel akun, filter Status & Peran, Undang / Tambah, Edit, Setujui, Nonaktifkan, Hapus.
+// Pengguna: tabel akun, filter Status & Peran, Tambah, Edit, Setujui, Nonaktifkan, Hapus.
 export default function AdminUsersPage() {
   const { user } = useAuth()
-  const { users, upsertUser, removeUser } = useData()
+  const { mode, users, upsertUser, removeUser } = useData()
+  const demo = mode === 'demo'
   const [form, setForm] = useState(null) // { mode, target }
   const [deleting, setDeleting] = useState(null)
   const [sorting, setSorting] = useState([])
@@ -44,13 +45,11 @@ export default function AdminUsersPage() {
       selfId: user.id,
       onEdit: (u) => setForm({ mode: 'edit', target: u }),
       onApprove: (u) => {
-        upsertUser({ id: u.id, status: 'active' })
-        toast.success(`${u.name} disetujui dan kini bisa masuk`)
+        showSaved(upsertUser({ id: u.id, status: 'active' }), `${u.name} disetujui dan kini bisa masuk`)
       },
       onToggle: (u) => {
         const active = u.status === 'active'
-        upsertUser({ id: u.id, status: active ? 'inactive' : 'active' })
-        toast.success(`${u.name} ${active ? 'dinonaktifkan' : 'diaktifkan'}`)
+        showSaved(upsertUser({ id: u.id, status: active ? 'inactive' : 'active' }), `${u.name} ${active ? 'dinonaktifkan' : 'diaktifkan'}`)
       },
       onDelete: setDeleting,
     },
@@ -61,7 +60,8 @@ export default function AdminUsersPage() {
     globalFilterFn: (row, _id, q) =>
       `${row.original.username} ${row.original.name} ${row.original.email}`.toLowerCase().includes(String(q).toLowerCase().trim()),
     autoResetPageIndex: false,
-    initialState: { pagination: { pageSize: 10 } },
+    // Mode firebase tidak punya username; masuk memakai email.
+    initialState: { pagination: { pageSize: 10 }, columnVisibility: { username: demo } },
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
         <Input
           value={globalFilter}
           onChange={(e) => setGlobalFilter(e.target.value)}
-          placeholder="Cari username, nama, email…"
+          placeholder={demo ? 'Cari username, nama, email…' : 'Cari nama, email…'}
           aria-label="Cari pengguna"
           className="h-8 w-full sm:w-64"
         />
@@ -89,12 +89,13 @@ export default function AdminUsersPage() {
           </Button>
         )}
         <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" className="h-8 cursor-pointer" onClick={() => setForm({ mode: 'invite' })}>
-            <MailPlus /> Undang Pengguna
-          </Button>
-          <Button size="sm" className="h-8 cursor-pointer" onClick={() => setForm({ mode: 'add' })}>
-            <UserPlus /> Tambah Pengguna
-          </Button>
+          {demo ? (
+            <Button size="sm" className="h-8 cursor-pointer" onClick={() => setForm({ mode: 'add' })}>
+              <UserPlus /> Tambah Pengguna
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">Pengguna baru mendaftar sendiri, lalu disetujui di sini.</p>
+          )}
         </div>
       </div>
       <DataTable
@@ -107,15 +108,13 @@ export default function AdminUsersPage() {
       <ConfirmDialog
         open={deleting}
         title={`Hapus ${deleting?.name}?`}
-        description={
-          deleting?.device_ids.length
-            ? `Akun ini dihapus permanen dan ${deleting.device_ids.length} gelang yang dipegangnya menjadi belum ditugaskan.`
-            : 'Akun ini dihapus permanen.'
-        }
-        onConfirm={() => {
-          removeUser(deleting.id)
-          toast.success(`${deleting.name} dihapus`)
-        }}
+        description={[
+          demo
+            ? 'Akun ini dihapus permanen.'
+            : 'Datanya dihapus dan aksesnya ditutup. Kalau ia masuk lagi, akunnya kembali menunggu persetujuan. Untuk menutup akses saja, cukup Nonaktifkan.',
+          deleting?.device_ids.length ? `${deleting.device_ids.length} gelang yang dipegangnya menjadi belum ditugaskan.` : '',
+        ].join(' ')}
+        onConfirm={() => showSaved(removeUser(deleting.id), `${deleting.name} dihapus`)}
         onClose={() => setDeleting(null)}
       />
     </section>

@@ -1,20 +1,18 @@
 // Preferensi pribadi pengguna (Pengaturan). Disimpan di data pengguna (users[].prefs).
 export const DEFAULT_PREFS = {
   bio: '',
-  language: 'id', // id | en (baru pilihan; tampilan tetap Bahasa Indonesia)
-  timezone: 'Asia/Jakarta',
   notify: 'all', // all | critical | none (suara alarm)
-  telegram: false,
-  dailyEmail: false,
   lowBattery: true,
   offline: true,
-  hiddenMenu: [], // path menu sidebar yang disembunyikan
+  // Tampilan Gelang Saya. layout: row (kartu lebar) | grid (kotak) | list (ringkas)
+  deviceView: { layout: 'row', chart: true, info: true, map: true },
 }
 
-export const prefsOf = (account) => ({ ...DEFAULT_PREFS, ...account?.prefs })
-
-// Menu yang selalu tampil (supaya pengguna tidak terkunci dari Dashboard/Pengaturan).
-export const LOCKED_MENU = ['/', '/admin', '/pengaturan', '/admin/pengaturan']
+export const prefsOf = (account) => ({
+  ...DEFAULT_PREFS,
+  ...account?.prefs,
+  deviceView: { ...DEFAULT_PREFS.deviceView, ...account?.prefs?.deviceView },
+})
 
 // SOS yang membunyikan alarm menurut pilihan "Beri tahu saya tentang".
 // Banner alarm tetap menampilkan semua SOS; pilihan ini hanya mengatur suara.

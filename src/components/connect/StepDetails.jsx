@@ -7,7 +7,7 @@ import { NONE } from './connection'
 // Langkah 1: ID gelang, nama pemakai, penanggap.
 // fixedCaregiver: penanggap yang menghubungkan gelang otomatis menjadi penanggapnya.
 export default function StepDetails({ form, setForm, errors, fixedCaregiver }) {
-  const { caregivers } = useData()
+  const { mode, caregivers } = useData()
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: key === 'id' ? e.target.value.trim().toLowerCase() : e.target.value }))
 
   return (
@@ -18,6 +18,7 @@ export default function StepDetails({ form, setForm, errors, fixedCaregiver }) {
       </FormField>
       <FormField id="c-wearer" label="Nama pemakai" error={errors.wearer}>
         <TextInput id="c-wearer" value={form.wearer} onChange={set('wearer')} error={errors.wearer} placeholder="Contoh: Partisipan-01" maxLength={60} />
+        {mode !== 'demo' && <p className="text-xs text-muted-foreground">Nama ini hanya tersimpan di browser ini.</p>}
       </FormField>
       <div className="grid gap-2">
         <Label htmlFor="c-caregiver">Penanggap</Label>

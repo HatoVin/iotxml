@@ -11,7 +11,7 @@ const config = {
 
 export const DEVICE_ID = import.meta.env.VITE_DEVICE_ID || 'wristband-01'
 
-// Jika .env belum diisi, dashboard berjalan dengan data dummy.
 export const isFirebaseConfigured = Boolean(config.apiKey && config.databaseURL)
 
-export const db = isFirebaseConfigured ? getDatabase(initializeApp(config)) : null
+export const app = isFirebaseConfigured ? initializeApp(config) : null
+export const db = app ? getDatabase(app) : null

@@ -2,28 +2,29 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   checkCredentials,
-  clearOtp,
   clearSession,
   findByEmail,
   makeUsername,
-  needsOtp,
-  readOtp,
   readSession,
-  startOtp,
-  verifyOtpCode,
   writeSession,
 } from '../services/auth'
-import { setTimeZone } from '../utils/format'
 import { prefsOf } from '../utils/prefs'
 import { AuthContext } from './useAuth'
 import { useData } from './useData'
 
-// Sesi masuk (demo). Akun dibaca dari DataProvider, jadi perubahan admin langsung berlaku:
+// Firebase Auth hanya dimuat di mode firebase.
+const firebaseAuth = () => import('../services/firebaseAuth')
+
+// Sesi masuk. Akun dibaca dari DataProvider, jadi perubahan admin langsung berlaku:
 // akun yang dinonaktifkan otomatis keluar.
+//   demo     → akun contoh di localStorage (services/auth.js)
+//   firebase → Firebase Auth (services/firebaseAuth.js), peran dan status dari users/<uid>
 export function AuthProvider({ children }) {
-  const { users, upsertUser, addNotification } = useData()
-  const [userId, setUserId] = useState(() => readSession()?.userId ?? null)
-  const [otp, setOtp] = useState(readOtp)
+  const { mode, session, users, upsertUser, addNotification } = useData()
+  const demo = mode === 'demo'
+  const [demoUserId, setUserId] = useState(() => readSession()?.userId ?? null)
+  const [leaving, setLeaving] = useState(false) // keluar dari Firebase sedang berjalan
+  const userId = demo ? demoUserId : leaving ? null : session.profile?.id
   const navigate = useNavigate()
 
   const account = users.find((u) => u.id === userId && u.status === 'active')
@@ -38,54 +39,35 @@ export function AuthProvider({ children }) {
         prefs: prefsOf(account),
       }
     : null
-  // Zona waktu tampilan mengikuti preferensi pengguna yang masuk (dipakai formatTime dkk.).
-  setTimeZone(user?.prefs.timezone)
 
-  // Mengembalikan { error } | { otp: true } | { user }
-  function signIn(login, password, remember, from = null) {
+  // Mengembalikan { error } | { user }. Halaman masuk berpindah sendiri begitu `user` terisi.
+  async function signIn(login, password, remember) {
+    if (!demo) {
+      setLeaving(false)
+      return (await firebaseAuth()).signIn(login, password, remember)
+    }
     const result = checkCredentials(users, login, password)
     if (result.error) return result
-    if (needsOtp(result.user)) {
-      const pending = { userId: result.user.id, email: result.user.email, remember, from }
-      startOtp(pending)
-      setOtp(readOtp())
-      return { otp: true }
-    }
     writeSession(result.user.id, remember)
     setUserId(result.user.id)
     return { user: result.user }
   }
 
-  function verifyOtp(code) {
-    if (!otp) return { error: 'Sesi verifikasi berakhir. Silakan masuk lagi.' }
-    if (!verifyOtpCode(code)) return { error: 'Kode salah. Periksa lagi kode 6 digit.' }
-    writeSession(otp.userId, otp.remember)
-    clearOtp()
-    setOtp(null)
-    setUserId(otp.userId)
-    return { ok: true, from: otp.from }
-  }
-
-  function resendOtp() {
-    if (!otp) return
-    startOtp(otp)
-    setOtp(readOtp())
-  }
-
-  function cancelOtp() {
-    clearOtp()
-    setOtp(null)
-  }
-
   // Selalu kembali ke halaman masuk (bukan 401 di halaman yang sedang dibuka).
   function signOut() {
-    clearSession()
-    setUserId(null)
+    if (demo) {
+      clearSession()
+      setUserId(null)
+    } else {
+      setLeaving(true)
+      firebaseAuth().then((fb) => fb.signOut())
+    }
     navigate('/masuk', { replace: true })
   }
 
-  // Akun baru berstatus pending sampai disetujui admin.
-  function register({ name, email, password }) {
+  // Akun baru berstatus pending sampai disetujui admin. Mengembalikan { error } | { ok }.
+  async function register({ name, email, password }) {
+    if (!demo) return (await firebaseAuth()).register({ name, email, password })
     upsertUser({
       username: makeUsername(users, email),
       name: name.trim(),
@@ -101,9 +83,20 @@ export function AuthProvider({ children }) {
       body: 'Menunggu persetujuan admin.',
       audience: 'admin',
     })
+    return { ok: true }
   }
 
-  // Simulasi tautan reset: hanya berhasil kalau email terdaftar.
+  // Mengirim email reset password. Mode demo tidak mengirim apa pun.
+  const sendReset = async (email) => (demo ? { ok: true } : (await firebaseAuth()).sendReset(email))
+
+  // Mengembalikan { ok } | { error, field }
+  async function changePassword(current, next) {
+    if (!demo) return (await firebaseAuth()).changePassword(current, next)
+    if (account.password !== current) return { error: 'Password lama salah.', field: 'current' }
+    return upsertUser({ id: account.id, password: next })
+  }
+
+  // Mode demo: simulasi tautan reset (firebase memakai halaman reset dari Firebase); hanya berhasil kalau email terdaftar.
   function resetPassword(email, password) {
     const account = findByEmail(users, email)
     if (!account) return { error: 'Tautan reset tidak berlaku untuk email ini.' }
@@ -112,15 +105,15 @@ export function AuthProvider({ children }) {
   }
 
   const value = {
+    // false = mode firebase masih memeriksa sesi
+    ready: demo || session.ready,
     user,
     role: user?.role,
-    otp,
     signIn,
-    verifyOtp,
-    resendOtp,
-    cancelOtp,
     signOut,
     register,
+    sendReset,
+    changePassword,
     // Simpan sebagian preferensi pengguna yang sedang masuk
     savePrefs: (patch) => account && upsertUser({ id: account.id, prefs: { ...account.prefs, ...patch } }),
     resetPassword,

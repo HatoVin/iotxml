@@ -1,10 +1,10 @@
-import { Route, Routes, useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import ConnectionCard from './connect/ConnectionCard'
 import AnalyticsTab from './analytics/AnalyticsTab'
 import DashboardSkeleton from './DashboardSkeleton'
 import DashboardTabs from './DashboardTabs'
 import ErrorPage from './ErrorPage'
+import LocationPanel from './map/LocationPanel'
 import NotificationsList from './NotificationsList'
 import { useRespond } from './sos/useRespond'
 import { BasePathContext } from '../context/BasePathContext'
@@ -15,12 +15,13 @@ import HeartRatePage from '../pages/HeartRatePage'
 import SosHistoryPage from '../pages/SosHistoryPage'
 import OrientationPage from '../pages/OrientationPage'
 import DevicePage from '../pages/DevicePage'
+import { showSaved } from '../utils/saved'
 import { notificationsFor } from '../utils/scope'
 
 const notifLink = (n) =>
   n.event_id ? `/riwayat-sos?sos=${n.event_id}` : n.device_id ? `/gelang-saya/${n.device_id}` : null
 
-// Dashboard (tab Ringkasan / Analitik / Notifikasi) + halaman detail satu gelang.
+// Dashboard (tab Ringkasan / Lokasi / Analitik / Notifikasi) + halaman detail satu gelang.
 // readOnly (admin): tanpa tombol Tanggapi dan tanpa tab Notifikasi.
 export default function DeviceView({ deviceId, base = '', readOnly = false }) {
   const { user } = useAuth()
@@ -45,9 +46,10 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
       content: loading ? (
         <DashboardSkeleton />
       ) : (
-        <DashboardPage device={device} bpmHistory={bpmHistory} events={events} pending={pendingOf(deviceId)} ack={ack} />
+        <DashboardPage deviceId={deviceId} device={device} bpmHistory={bpmHistory} events={events} pending={pendingOf(deviceId)} ack={ack} />
       ),
     },
+    { value: 'lokasi', label: 'Lokasi', content: <LocationPanel deviceId={deviceId} className="lg:h-full" /> },
     {
       value: 'analitik',
       label: 'Analitik',
@@ -69,6 +71,7 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
     <BasePathContext.Provider value={base}>
       <Routes>
         <Route index element={<DashboardTabs tabs={tabs} />} />
+        <Route path="lokasi" element={<Navigate to={`${base || '/'}?tab=lokasi`} replace />} />
         <Route path="detak-jantung" element={<HeartRatePage bpmHistory={bpmHistory} />} />
         <Route path="riwayat-sos" element={<SosHistoryPage events={events} deviceIds={[deviceId]} />} />
         <Route path="orientasi" element={<OrientationPage device={device} />} />
@@ -82,11 +85,10 @@ export default function DeviceView({ deviceId, base = '', readOnly = false }) {
                   readOnly
                     ? {
                         label: 'Hapus gelang',
-                        description: 'Gelang dikeluarkan dari daftar dan dilepas dari penanggapnya. Data di Firebase tidak diubah.',
+                        description: 'Gelang dikeluarkan dari daftar dan dilepas dari penanggapnya. Data gelangnya di Firebase tidak dihapus.',
                         onConfirm: () => {
                           navigate('/admin/penugasan')
-                          removeDevice(deviceId)
-                          toast.success(`${deviceId} dihapus dari daftar`)
+                          showSaved(removeDevice(deviceId), `${deviceId} dihapus dari daftar`)
                         },
                       }
                     : null

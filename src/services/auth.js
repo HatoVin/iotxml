@@ -1,29 +1,19 @@
 // Autentikasi demo. Akun diambil dari data pengguna (DataProvider), sesi disimpan di browser.
-// Bentuknya dibuat mirip Firebase Auth supaya nanti cukup isi file ini yang diganti:
-//   checkCredentials → signInWithEmailAndPassword + baca users/<uid> (peran & status)
-//   verifyOtpCode    → multi-factor Firebase (atau OTP dari backend)
-//   writeSession     → setPersistence(browserLocal / browserSession)
-//   readSession      → onAuthStateChanged
-//   registerAccount  → createUserWithEmailAndPassword + tulis users/<uid> status pending
-//   resetPassword    → sendPasswordResetEmail + confirmPasswordReset
+// Mode firebase memakai firebaseAuth.js; validasi form di bawah dipakai keduanya.
 
 const SESSION_KEY = 'sos-session'
-const OTP_KEY = 'sos-otp-pending'
 
-export const DEMO_OTP = '123456'
 export const PASSWORD_MIN = 8
-export const OTP_RESEND_SECONDS = 30
 
 // Ditampilkan di kotak "Akun demo" pada halaman masuk.
 export const DEMO_ACCOUNTS = [
-  { username: 'admin', password: 'admin123', role: 'Admin', note: 'OTP 123456' },
+  { username: 'admin', password: 'admin123', role: 'Admin', note: 'semua gelang' },
   { username: 'penanggap', password: 'penanggap123', role: 'Penanggap', note: 'wristband-01 & 02' },
   { username: 'penanggap2', password: 'penanggap123', role: 'Penanggap', note: 'wristband-03' },
 ]
 
 const STATUS_ERROR = {
   pending: 'Akun ini masih menunggu persetujuan admin.',
-  invited: 'Akun ini belum diaktifkan. Buka tautan undangan di email terlebih dulu.',
   inactive: 'Akun ini dinonaktifkan. Hubungi admin.',
 }
 
@@ -45,9 +35,6 @@ export function checkCredentials(users, login, password) {
   if (user.status !== 'active') return { error: STATUS_ERROR[user.status] || 'Akun tidak aktif.' }
   return { user }
 }
-
-// Admin wajib verifikasi dua langkah.
-export const needsOtp = (user) => user.role === 'admin'
 
 // ---- Penyimpanan di browser (semua dibungkus try/catch) ----
 function read(storage, key) {
@@ -82,12 +69,6 @@ export function writeSession(userId, remember) {
 }
 
 export const clearSession = () => drop(SESSION_KEY)
-
-// Langkah OTP yang sedang berjalan: { userId, remember, from, sentAt }
-export const readOtp = () => read(sessionStorage, OTP_KEY)
-export const startOtp = (data) => write(sessionStorage, OTP_KEY, { ...data, sentAt: Date.now() })
-export const clearOtp = () => drop(OTP_KEY)
-export const verifyOtpCode = (code) => code === DEMO_OTP
 
 // ---- Pendaftaran & reset password ----
 export function validateRegistration(users, { name, email, password, confirm }) {

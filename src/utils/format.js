@@ -19,15 +19,9 @@ export const isBpmOut = (bpm, lo = BPM_LOW, hi = BPM_HIGH) => bpm < lo || bpm > 
 // Bawaan timeout offline: gelang tanpa data selama ini dianggap offline.
 export const OFFLINE_TIMEOUT_S = 60
 
-// Zona waktu tampilan (Pengaturan > Akun). Dipasang AuthProvider dari preferensi pengguna.
-export const TIME_ZONES = {
-  'Asia/Jakarta': 'WIB (UTC+7)',
-  'Asia/Makassar': 'WITA (UTC+8)',
-  'Asia/Jayapura': 'WIT (UTC+9)',
-}
-let timeZone = 'Asia/Jakarta'
-export const setTimeZone = (tz) => void (timeZone = TIME_ZONES[tz] ? tz : 'Asia/Jakarta')
-export const getTimeZone = () => timeZone
+// Semua jam ditampilkan dalam WIB.
+export const TIME_ZONE = 'Asia/Jakarta'
+const timeZone = TIME_ZONE
 
 const COMPASS_LABEL = {
   N: 'Utara',
@@ -85,7 +79,6 @@ export const EVENT_STATUS_LABEL = {
 
 export const USER_STATUS_LABEL = {
   active: 'Aktif',
-  invited: 'Diundang',
   inactive: 'Nonaktif',
   pending: 'Menunggu persetujuan',
 }

@@ -3,13 +3,13 @@ import SosPanel from '../components/SosPanel'
 import BatteryTile from '../components/tiles/BatteryTile'
 import DeviceTile from '../components/tiles/DeviceTile'
 import HeartTile from '../components/tiles/HeartTile'
-import OrientationTile from '../components/tiles/OrientationTile'
+import LocationTile from '../components/tiles/LocationTile'
 import StatusTile from '../components/tiles/StatusTile'
 import { useData } from '../context/useData'
 import { timeAgo } from '../utils/format'
 import { sensorFaults } from '../utils/status'
 
-export default function DashboardPage({ device, bpmHistory, events, pending, ack }) {
+export default function DashboardPage({ deviceId, device, bpmHistory, events, pending, ack }) {
   const { connectionError } = useData()
   const faults = sensorFaults(device)
   const stale = Boolean(device?.stale)
@@ -32,10 +32,10 @@ export default function DashboardPage({ device, bpmHistory, events, pending, ack
       {stale && (
         <div
           role="status"
-          className="flex shrink-0 items-start gap-2.5 rounded-xl border border-border bg-offline-soft px-4 py-2.5 text-sm"
+          className="flex shrink-0 items-start gap-2.5 rounded-xl border border-border bg-offline-soft px-4 py-1.5 text-sm"
         >
           <WifiOff className="mt-0.5 size-4 shrink-0 text-offline" aria-hidden="true" />
-          <div className="min-w-0 leading-snug">
+          <div className="min-w-0 leading-snug lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3">
             <p className="font-semibold">Data Kedaluwarsa · Perangkat Offline</p>
             <p className="text-xs text-muted-foreground">
               Gelang terakhir mengirim data {timeAgo(device.last_seen_ms)}. Status prediksi SOS dan sensor tidak bersifat live.
@@ -63,7 +63,7 @@ export default function DashboardPage({ device, bpmHistory, events, pending, ack
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 gap-3 sm:grid-cols-2 lg:min-h-112 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 gap-3 sm:grid-cols-2 lg:min-h-128 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
         <StatusTile
           device={device}
           pending={pending}
@@ -87,7 +87,8 @@ export default function DashboardPage({ device, bpmHistory, events, pending, ack
           events={events}
           className="lg:col-span-3 lg:col-start-6 lg:row-start-1"
         />
-        <OrientationTile
+        <LocationTile
+          deviceId={deviceId}
           device={device}
           className="sm:col-span-2 lg:col-span-5 lg:col-start-4 lg:row-start-3"
         />

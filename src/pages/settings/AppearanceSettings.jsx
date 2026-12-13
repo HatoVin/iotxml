@@ -3,14 +3,9 @@ import { toast } from 'sonner'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cn } from 'cn'
-import { FONTS } from '../../context/fonts'
 import { THEMES } from '../../context/themes'
 import { useTheme } from '../../context/useTheme'
 import SettingsSection from './SettingsSection'
-
-// Kartu pilihan: radio tersembunyi (tetap bisa dipilih dengan keyboard) + label sebagai kartu.
-const card =
-  'block cursor-pointer rounded-lg border-2 border-muted p-1 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-data-[state=checked]:border-primary'
 
 // Pratinjau mini tema, warnanya sengaja tetap (bukan mengikuti tema yang sedang aktif).
 function ThemePreview({ theme }) {
@@ -32,11 +27,9 @@ function ThemePreview({ theme }) {
 
 export default function AppearanceSettings() {
   const theme = useTheme()
-  const [font, setFont] = useState(theme.font)
   const [choice, setChoice] = useState(theme.theme)
 
   function save() {
-    theme.setFont(font)
     theme.setTheme(choice)
     toast.success('Tampilan disimpan')
   }
@@ -44,27 +37,10 @@ export default function AppearanceSettings() {
   return (
     <SettingsSection
       title="Tampilan"
-      description="Font dan tema dashboard. Berlaku untuk browser ini."
+      description="Tema dashboard. Berlaku untuk browser ini."
       onSubmit={save}
       saveLabel="Simpan tampilan"
     >
-      <fieldset className="grid gap-3">
-        <legend className="mb-3 text-sm font-medium">Font</legend>
-        <RadioGroup value={font} onValueChange={setFont} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Object.entries(FONTS).map(([value, { label, family }]) => (
-            <div key={value}>
-              <RadioGroupItem value={value} id={`font-${value}`} className="peer sr-only" />
-              <Label htmlFor={`font-${value}`} className={cn(card, 'grid gap-1 px-3 py-2.5 font-normal')}>
-                <span className="text-2xl font-semibold" style={{ fontFamily: family }} aria-hidden="true">
-                  Aa
-                </span>
-                <span className="text-sm">{label}</span>
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </fieldset>
-
       <fieldset className="grid gap-3">
         <legend className="mb-3 text-sm font-medium">Tema</legend>
         <RadioGroup value={choice} onValueChange={setChoice} className="grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-3">

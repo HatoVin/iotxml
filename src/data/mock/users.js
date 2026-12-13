@@ -1,6 +1,6 @@
 // (usulan) users/<userId>. Penugasan gelang hanya disimpan di device_ids.
-// status: active (Aktif) | invited (Diundang) | inactive (Nonaktif) | pending (Menunggu persetujuan)
-// Akun demo: admin/admin123 (wajib OTP 123456), penanggap/penanggap123, penanggap2/penanggap123.
+// status: active (Aktif) | inactive (Nonaktif) | pending (Menunggu persetujuan)
+// Akun demo: admin/admin123, penanggap/penanggap123, penanggap2/penanggap123.
 // Password disimpan apa adanya HANYA karena ini data contoh; Firebase Auth tidak pernah
 // menyimpan password di database.
 export const createUsers = (now) => [
@@ -60,7 +60,7 @@ export const createUsers = (now) => [
     phone: '0812-0000-0005',
     password: 'penanggap123',
     role: 'caregiver',
-    status: 'invited',
+    status: 'active',
     device_ids: [],
     created_at_ms: now - 2 * 86400000,
   },

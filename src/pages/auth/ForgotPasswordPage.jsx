@@ -3,23 +3,33 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { FormField, TextInput } from '../../components/FormField'
+import { useAuth } from '../../context/useAuth'
+import { useData } from '../../context/useData'
 import { isEmail } from '../../services/auth'
 import AuthLayout, { AuthHeading } from './AuthLayout'
 
-// Lupa password (simulasi). Pesannya sama untuk email terdaftar atau tidak,
+// Lupa password. Mode firebase: Firebase mengirim email sungguhan. Pesannya sama untuk email terdaftar atau tidak,
 // supaya halaman ini tidak bisa dipakai menebak email siapa yang terdaftar.
 export default function ForgotPasswordPage() {
+  const { sendReset } = useAuth()
+  const demo = useData().mode === 'demo'
+  const [busy, setBusy] = useState(false)
   const [email, setEmail] = useState('')
   const [error, setError] = useState(null)
   const [sent, setSent] = useState(null)
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
+    if (busy) return
     if (!isEmail(email)) {
       setError('Format email tidak valid.')
       return
     }
-    setSent(email.trim())
+    setBusy(true)
+    const result = await sendReset(email)
+    setBusy(false)
+    if (result.error) setError(result.error)
+    else setSent(email.trim())
   }
 
   if (sent) {
@@ -32,15 +42,19 @@ export default function ForgotPasswordPage() {
             Jika <strong className="text-foreground">{sent}</strong> terdaftar, tautan untuk membuat
             password baru sudah dikirim ke email itu.
           </p>
-          <p className="mt-4 rounded-lg border border-dashed p-3 text-left text-sm">
-            <span className="font-medium">Mode demo:</span> email tidak benar-benar dikirim.{' '}
-            <Link
-              to={`/reset-password?email=${encodeURIComponent(sent)}`}
-              className="font-medium underline underline-offset-4"
-            >
-              Buka tautan reset
-            </Link>
-          </p>
+          {demo ? (
+            <p className="mt-4 rounded-lg border border-dashed p-3 text-left text-sm">
+              <span className="font-medium">Mode demo:</span> email tidak benar-benar dikirim.{' '}
+              <Link
+                to={`/reset-password?email=${encodeURIComponent(sent)}`}
+                className="font-medium underline underline-offset-4"
+              >
+                Buka tautan reset
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">Tidak ada di kotak masuk? Periksa folder spam.</p>
+          )}
           <Button asChild variant="outline" className="mt-6 w-full">
             <Link to="/masuk">Kembali ke halaman masuk</Link>
           </Button>
@@ -69,8 +83,8 @@ export default function ForgotPasswordPage() {
             autoFocus
           />
         </FormField>
-        <Button type="submit" className="w-full">
-          Kirim tautan reset
+        <Button type="submit" className="w-full" disabled={busy}>
+          {busy ? 'Mengirim…' : 'Kirim tautan reset'}
         </Button>
       </form>
       <p className="mt-4 text-center text-sm">

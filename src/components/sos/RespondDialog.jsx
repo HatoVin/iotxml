@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -14,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '../../context/useAuth'
 import { useData } from '../../context/useData'
+import { showSaved } from '../../utils/saved'
 import { RESPONSE_ACTIONS, TRIGGER_LABEL, formatBpm, timeAgo, urgencyStyle } from '../../utils/format'
 
 // Dialog tanggapan. mode "respond": pilih tindakan + catatan; mode "resolve": tutup kejadian.
@@ -40,12 +40,12 @@ function Body({ event: e, mode, onClose }) {
     ev.preventDefault()
     const now = Date.now()
     if (resolve) {
-      updateEvent(e.deviceId, e.id, {
+      const saved = updateEvent(e.deviceId, e.id, {
         status: 'resolved',
         resolved_at_ms: now,
         ...(note.trim() && { note: note.trim() }),
       })
-      toast.success(`${e.id} ditandai selesai`)
+      showSaved(saved, `${e.id} ditandai selesai`)
       onClose()
       return
     }
@@ -54,7 +54,7 @@ function Body({ event: e, mode, onClose }) {
       return
     }
     const falseAlarm = action === 'false_alarm'
-    updateEvent(e.deviceId, e.id, {
+    const saved = updateEvent(e.deviceId, e.id, {
       status: falseAlarm ? 'false_alarm' : 'acknowledged',
       response_action: action,
       acknowledged_by: user.id,
@@ -62,7 +62,7 @@ function Body({ event: e, mode, onClose }) {
       ...(falseAlarm && { resolved_at_ms: now }),
       ...(note.trim() && { note: note.trim() }),
     })
-    toast.success(falseAlarm ? `${e.id} ditandai alarm palsu` : `${e.id} ditanggapi: ${RESPONSE_ACTIONS[action].label}`)
+    showSaved(saved, falseAlarm ? `${e.id} ditandai alarm palsu` : `${e.id} ditanggapi: ${RESPONSE_ACTIONS[action].label}`)
     onClose()
   }
 

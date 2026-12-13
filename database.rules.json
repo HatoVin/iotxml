@@ -1,0 +1,54 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "devices": {
+      "$deviceId": {
+        ".read": "auth != null && ((root.child('users/' + auth.uid + '/status').val() === 'active' && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/device_ids/' + $deviceId).val() === true)) || root.child('device_accounts/' + auth.uid).val() === $deviceId)",
+        ".write": "auth != null && root.child('device_accounts/' + auth.uid).val() === $deviceId",
+        "command": {
+          ".write": "auth != null && root.child('users/' + auth.uid + '/status').val() === 'active' && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/device_ids/' + $deviceId).val() === true) && newData.child('by').val() === auth.uid",
+          ".validate": "newData.child('type').val() === 'locate' && newData.child('at').isNumber()"
+        },
+        "sos_active": {
+          ".write": "auth != null && newData.val() === false && root.child('users/' + auth.uid + '/status').val() === 'active' && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/device_ids/' + $deviceId).val() === true)"
+        },
+        "urgency": {
+          ".write": "auth != null && newData.val() === 'NORMAL' && root.child('users/' + auth.uid + '/status').val() === 'active' && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/device_ids/' + $deviceId).val() === true)"
+        }
+      }
+    },
+
+    "sos_events": {
+      "$deviceId": {
+        ".indexOn": ["timestamp_ms"],
+        ".read": "auth != null && ((root.child('users/' + auth.uid + '/status').val() === 'active' && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/device_ids/' + $deviceId).val() === true)) || root.child('device_accounts/' + auth.uid).val() === $deviceId)",
+        "$eventId": {
+          ".write": "auth != null && ((root.child('device_accounts/' + auth.uid).val() === $deviceId && !data.exists()) || (data.exists() && newData.exists() && root.child('users/' + auth.uid + '/status').val() === 'active' && (root.child('users/' + auth.uid + '/role').val() === 'admin' || root.child('users/' + auth.uid + '/device_ids/' + $deviceId).val() === true)))",
+          ".validate": "newData.hasChild('timestamp_ms') && (!data.exists() || newData.child('timestamp_ms').val() === data.child('timestamp_ms').val())"
+        }
+      }
+    },
+
+    "users": {
+      ".read": "auth != null && root.child('users/' + auth.uid + '/role').val() === 'admin' && root.child('users/' + auth.uid + '/status').val() === 'active'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ((root.child('users/' + auth.uid + '/role').val() === 'admin' && root.child('users/' + auth.uid + '/status').val() === 'active') || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'caregiver' && newData.child('status').val() === 'pending' && newData.child('email').val() === auth.token.email && !newData.child('device_ids').exists()))",
+        ".validate": "newData.hasChildren(['name', 'email', 'role', 'status'])",
+        "name": {
+          ".write": "auth != null && auth.uid === $uid && data.exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "phone": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists()",
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "role": { ".validate": "newData.val() === 'admin' || newData.val() === 'caregiver'" },
+        "status": { ".validate": "newData.val() === 'active' || newData.val() === 'pending' || newData.val() === 'inactive'" },
+        "device_ids": { "$deviceId": { ".validate": "newData.val() === true" } }
+      }
+    }
+  }
+}

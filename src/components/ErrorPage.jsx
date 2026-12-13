@@ -19,16 +19,12 @@ const PAGES = {
     title: 'Terjadi kesalahan',
     text: 'Ada masalah di aplikasi. Coba muat ulang halaman.',
   },
-  503: {
-    title: 'Sedang pemeliharaan',
-    text: 'Dashboard sedang dalam pemeliharaan dan akan segera kembali.',
-  },
 }
 
 // Halaman galat: angka besar, judul, keterangan, tombol Kembali & Ke Beranda.
 // embedded = tampil di dalam area konten layout (sidebar tetap ada).
-// onLogin (401) mengganti "Ke Beranda" dengan "Masuk"; onLogout (503) mengganti "Kembali" dengan "Keluar".
-export default function ErrorPage({ code, embedded = false, onLogin, onLogout }) {
+// onLogin (401) mengganti "Ke Beranda" dengan "Masuk".
+export default function ErrorPage({ code, embedded = false, onLogin }) {
   const page = PAGES[code] || PAGES[500]
   const inRouter = useInRouterContext()
   // Di dalam layout sudah ada h1 (judul halaman), jadi judul galat memakai h2.
@@ -49,19 +45,10 @@ export default function ErrorPage({ code, embedded = false, onLogin, onLogout })
           {page.title}
         </Heading>
         <p className="mt-2 text-muted-foreground">{page.text}</p>
-        {code === 503 && (
-          <p className="mt-3 text-sm font-medium text-crit">
-            Keadaan darurat? Hubungi 112 sekarang juga.
-          </p>
-        )}
         <div className="mt-6 flex justify-center gap-3">
           {code === 500 ? (
             <Button variant="outline" onClick={() => window.location.reload()}>
               Muat ulang
-            </Button>
-          ) : onLogout ? (
-            <Button variant="outline" onClick={onLogout}>
-              Keluar
             </Button>
           ) : (
             <Button variant="outline" onClick={() => window.history.back()}>

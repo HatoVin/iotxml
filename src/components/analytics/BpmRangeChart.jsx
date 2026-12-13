@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { getTimeZone } from '../../utils/format'
+import { TIME_ZONE } from '../../utils/format'
 import { useBpmLimits } from '../../hooks/useBpmLimits'
 
 const C = {
@@ -26,7 +26,7 @@ const clock = (t, withDate) =>
     ...(withDate && { day: 'numeric', month: 'short' }),
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: getTimeZone(),
+    timeZone: TIME_ZONE,
   })
 
 function Tip({ active, payload, withDate }) {

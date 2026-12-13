@@ -24,7 +24,6 @@ const fromSettings = (s) => ({
   simIntervalS: String((s.simIntervalMs ?? 2000) / 1000),
   simRunning: s.simRunning !== false,
   simRandomSos: s.simRandomSos !== false,
-  maintenance: !!s.maintenance,
 })
 
 function validate(form, demo) {
@@ -69,14 +68,13 @@ function SystemForm() {
       bpmLow: Number(form.bpmLow),
       bpmHigh: Number(form.bpmHigh),
       offlineTimeoutS: Number(form.offlineTimeoutS),
-      maintenance: form.maintenance,
       ...(demo && {
         simIntervalMs: Number(form.simIntervalS) * 1000,
         simRunning: form.simRunning,
         simRandomSos: form.simRandomSos,
       }),
     })
-    toast.success(form.maintenance ? 'Pengaturan sistem disimpan. Mode pemeliharaan aktif.' : 'Pengaturan sistem disimpan')
+    toast.success('Pengaturan sistem disimpan')
   }
 
   const hint = {
@@ -89,7 +87,7 @@ function SystemForm() {
   return (
     <SettingsSection
       title="Sistem"
-      description="Batas detak jantung, timeout offline, simulator, dan mode pemeliharaan. Khusus admin, berlaku di browser ini."
+      description="Batas detak jantung, timeout offline, dan simulator. Khusus admin, berlaku di browser ini."
       onSubmit={save}
       saveLabel="Simpan sistem"
     >
@@ -134,16 +132,6 @@ function SystemForm() {
         />
       </div>
 
-      <div className="grid gap-3">
-        <h3 className="text-sm font-medium">Pemeliharaan</h3>
-        <SwitchRow
-          id="s-maintenance"
-          label="Mode pemeliharaan"
-          description="Penanggap melihat halaman 503 sampai mode ini dimatikan. Admin tetap bisa masuk. Alarm SOS tidak sampai ke penanggap selama mode ini aktif."
-          checked={form.maintenance}
-          onChange={setValue('maintenance')}
-        />
-      </div>
     </SettingsSection>
   )
 }
@@ -153,8 +141,8 @@ function ResetCard({ onReset }) {
   const [open, setOpen] = useState(false)
   const demo = mode === 'demo'
   const [title, body] = demo
-    ? ['Reset data demo', 'Mengembalikan semua gelang, kejadian SOS, pengguna, pesan, dan pengaturan ke data contoh awal.']
-    : ['Hapus data lokal', 'Menghapus tanggapan, pengguna, pesan, dan pengaturan yang tersimpan di browser ini. Data di Firebase tidak diubah.']
+    ? ['Reset data demo', 'Mengembalikan semua gelang, kejadian SOS, pengguna, dan pengaturan ke data contoh awal.']
+    : ['Hapus data lokal', 'Menghapus nama pemakai, pengaturan, dan daftar gelang yang tersimpan di browser ini. Data di Firebase tidak diubah.']
 
   return (
     <section aria-labelledby="reset-title" className="grid gap-3 rounded-lg border border-crit/40 p-4">

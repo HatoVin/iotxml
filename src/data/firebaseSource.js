@@ -1,9 +1,12 @@
 import { limitToLast, onValue, orderByChild, query, ref, update } from 'firebase/database'
 import { db, isFirebaseConfigured } from '../firebase'
 
-// Mode firebase: HANYA MEMBACA devices/<id> dan sos_events/<id> lewat onValue.
-// File ini dimuat dengan import() dinamis, jadi Firebase tidak ikut di bundle mode demo.
-// Tidak ada set/update/push/remove di sini; perubahan pengguna disimpan di localStorage.
+const denied = (e) => (/permission.denied/i.test(`${e?.code} ${e?.message}`) ? 'ditolak oleh aturan Firebase.' : e?.message)
+
+// Mode firebase: membaca devices/<id> dan sos_events/<id> lewat onValue, dan menulis
+// tanggapan SOS (writeEventPatch) dan perintah Cari gelang (writeCommand). Akun ada di
+// services/firebaseAuth.js; nama pemakai dan pengaturan tetap di localStorage. File ini dimuat
+// dengan import() dinamis, jadi Firebase tidak ikut di bundle mode demo.
 export function subscribe(deviceIds, { onDevice, onEvents, onError }) {
   if (!isFirebaseConfigured) {
     onError('Konfigurasi Firebase di .env belum diisi.')
@@ -25,6 +28,16 @@ export function subscribe(deviceIds, { onDevice, onEvents, onError }) {
   return () => stops.forEach((stop) => stop())
 }
 
+// "Cari gelang": gelang membaca path ini, memindai lokasi, lalu menyalin `at` ke command_ack_ms.
+export async function writeCommand(deviceId, command) {
+  if (!db) throw new Error('Konfigurasi Firebase di .env belum diisi.')
+  try {
+    await update(ref(db, `devices/${deviceId}/command`), command)
+  } catch (e) {
+    throw new Error(denied(e), { cause: e })
+  }
+}
+
 export async function writeEventPatch(deviceId, eventId, patch, clearDeviceSos = false) {
   if (!isFirebaseConfigured || !db) {
     throw new Error('Konfigurasi Firebase di .env belum diisi.')
@@ -42,5 +55,9 @@ export async function writeEventPatch(deviceId, eventId, patch, clearDeviceSos =
   }
   if (Object.keys(updates).length === 0) return
 
-  await update(ref(db), updates)
+  try {
+    await update(ref(db), updates)
+  } catch (e) {
+    throw new Error(denied(e), { cause: e })
+  }
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FormField, TextInput } from '../FormField'
 import { useData } from '../../context/useData'
+import { showSaved } from '../../utils/saved'
 
 const NONE = 'none'
 
@@ -19,8 +19,8 @@ export default function DeviceFormDialog({ deviceId, onClose }) {
 }
 
 function Body({ deviceId, onClose }) {
-  const { wearerOf, caregiverOf, caregivers, setDeviceMeta, assignDevice } = useData()
-  const [wearer, setWearer] = useState(wearerOf(deviceId) === '-' ? '' : wearerOf(deviceId))
+  const { mode, deviceMeta, caregiverOf, caregivers, setDeviceMeta, assignDevice } = useData()
+  const [wearer, setWearer] = useState(deviceMeta[deviceId]?.wearer_name || '')
   const [caregiver, setCaregiver] = useState(caregiverOf(deviceId)?.id || NONE)
   const [error, setError] = useState(null)
 
@@ -31,8 +31,7 @@ function Body({ deviceId, onClose }) {
       return
     }
     setDeviceMeta(deviceId, { wearer_name: wearer.trim() })
-    assignDevice(deviceId, caregiver === NONE ? null : caregiver)
-    toast.success(`${deviceId} disimpan`)
+    showSaved(assignDevice(deviceId, caregiver === NONE ? null : caregiver), `${deviceId} disimpan`)
     onClose()
   }
 
@@ -53,6 +52,7 @@ function Body({ deviceId, onClose }) {
           error={error}
           maxLength={60}
         />
+        {mode !== 'demo' && <p className="text-xs text-muted-foreground">Nama ini hanya tersimpan di browser ini.</p>}
       </FormField>
       <div className="grid gap-2">
         <Label htmlFor="d-caregiver">Penanggap</Label>

@@ -1,7 +1,9 @@
-import { BASE_BPM, newSimulatedEvent } from './mock'
+import { BASE_BPM, newSimulatedEvent, sampleLocation } from './mock'
 
 const AVG_SOS_EVERY_MS = 3 * 60 * 1000 // rata-rata satu SOS baru tiap 3 menit
 export const MAX_POINTS = 60 // titik riwayat BPM yang disimpan
+
+const FIX_EVERY_MS = 30 * 1000 // gelang memindai WiFi untuk lokasi baru tiap 30 detik
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
@@ -22,6 +24,7 @@ export function tick(store, history, rng, now, intervalMs, randomSos = true) {
       nextHistory[id] = [...(history[id] || []), { t: now, bpm: next.bpm }].slice(-MAX_POINTS)
     }
     if (d.battery_pct != null && rng() < 0.005) next.battery_pct = Math.max(1, d.battery_pct - 1)
+    if (now - (d.location?.fix_ms || 0) >= FIX_EVERY_MS) next.location = sampleLocation(id, now, rng)
     devices[id] = next
   }
 
@@ -56,7 +59,11 @@ export function addSos(store, deviceId, event) {
     },
     eventsByDevice: {
       ...store.eventsByDevice,
-      [deviceId]: { ...store.eventsByDevice[deviceId], [eventId]: event },
+      // Lokasi gelang saat SOS disalin ke kejadian, sama seperti yang ditulis firmware.
+      [deviceId]: {
+        ...store.eventsByDevice[deviceId],
+        [eventId]: { ...event, ...(store.devices[deviceId].location && { location: store.devices[deviceId].location }) },
+      },
     },
     notifications: [
       {

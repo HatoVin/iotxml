@@ -6,7 +6,7 @@ import {
   HeartPulse,
   LayoutGrid,
   LifeBuoy,
-  MessagesSquare,
+  MapPinned,
   ScrollText,
   Settings,
   Siren,
@@ -32,9 +32,9 @@ export const CAREGIVER_GROUPS = [
     label: 'Umum',
     items: [
       page('/'),
+      { icon: MapPinned, label: 'Peta Gelang', to: '/peta' },
       page('/riwayat-sos'),
       { icon: Watch, label: 'Gelang Saya', to: '/gelang-saya', nested: true },
-      { icon: MessagesSquare, label: 'Pesan', to: '/pesan' },
     ],
   },
   {
@@ -48,13 +48,13 @@ export const CAREGIVER_GROUPS = [
 
 export const ADMIN_MENU = [
   { icon: LayoutGrid, label: 'Dashboard', to: '/admin' },
+  { icon: MapPinned, label: 'Peta Gelang', to: '/admin/peta' },
   { icon: MonitorDot, label: 'Monitoring Gelang', to: '/admin/monitoring' },
   { icon: ScrollText, label: 'Log SOS', to: '/admin/sos' },
   { icon: Users, label: 'Pengguna', to: '/admin/pengguna' },
   { icon: Watch, label: 'Gelang & Penugasan', to: '/admin/penugasan' },
   { icon: BarChart3, label: 'Laporan', to: '/admin/laporan' },
-  { icon: Cable, label: 'Integrasi', to: '/admin/integrasi' },
-  { icon: MessagesSquare, label: 'Pesan', to: '/admin/pesan' },
+  { icon: Cable, label: 'Status Koneksi', to: '/admin/koneksi' },
 ]
 
 export const ADMIN_GROUPS = [

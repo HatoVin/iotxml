@@ -1,3 +1,4 @@
+import { sampleLocation } from './locations'
 import { DAY, HOUR, MIN, between, pick, seededRandom } from './random'
 
 // Penanggap tiap gelang saat kejadian; gelang 06 belum ditugaskan, jadi ditangani admin.
@@ -79,8 +80,9 @@ export function createEvents(now) {
 
   list.sort((a, b) => a[1].timestamp_ms - b[1].timestamp_ms)
   const eventsByDevice = Object.fromEntries(ids.map((id) => [id, {}]))
+  const spot = seededRandom(11)
   list.forEach(([deviceId, e], i) => {
-    eventsByDevice[deviceId][`SOS-${1001 + i}`] = e
+    eventsByDevice[deviceId][`SOS-${1001 + i}`] = { ...e, location: sampleLocation(deviceId, e.timestamp_ms, spot) }
   })
   return { eventsByDevice, nextSeq: 1001 + list.length }
 }

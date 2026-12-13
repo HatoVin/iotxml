@@ -14,8 +14,7 @@ import { useData } from '../context/useData'
 import { CAREGIVER_GROUPS, itemOf } from '../menu'
 import HelpPage from './HelpPage'
 import SettingsLayout from './settings/SettingsLayout'
-import { conversationsFor, isUnread } from '../utils/scope'
-import MessagesPage from './MessagesPage'
+import MapPage from './MapPage'
 import MyDeviceDetailPage from './MyDeviceDetailPage'
 import MyDevicesPage from './MyDevicesPage'
 import SosHistoryPage from './SosHistoryPage'
@@ -34,7 +33,7 @@ export default function CaregiverLayout() {
 
 function CaregiverShell() {
   const { user } = useAuth()
-  const { devicesOf, eventsOf, conversations, wearerOf, allEvents } = useData()
+  const { devicesOf, eventsOf, wearerOf, allEvents } = useData()
   const { respond } = useRespond()
   const { pathname } = useLocation()
   const [params] = useSearchParams()
@@ -54,7 +53,6 @@ function CaregiverShell() {
   ].sort((a, b) => b.timestamp_ms - a.timestamp_ms)
   const eventDeviceIds = [...new Set([...deviceIds, ...events.map((e) => e.deviceId)])]
   const waiting = events.filter((e) => !e.acknowledged)
-  const unreadChats = conversationsFor(user, conversations).filter((c) => isUnread(c, user.id)).length
 
   const title = detailId && deviceIds.includes(detailId)
     ? `${wearerOf(detailId)}, ${detailId}`
@@ -83,13 +81,13 @@ function CaregiverShell() {
         // Di Dashboard, alarm gelang yang sedang dilihat sudah tampil besar di kartu Status SOS.
         bannerEvents: home ? waiting.filter((e) => e.deviceId !== deviceId) : waiting,
         onAck: respond,
+        mapTo: (id) => `/peta?gelang=${id}`,
       }}
       sidebar={
         <Sidebar
           groups={CAREGIVER_GROUPS}
           badges={{
             '/riwayat-sos': { count: waiting.length, hint: 'belum ditanggapi', alert: true },
-            '/pesan': { count: unreadChats, hint: 'percakapan belum dibaca' },
           }}
         >
           <DevicePicker deviceIds={deviceIds} selected={deviceId} onSelect={setPicked} />
@@ -97,15 +95,15 @@ function CaregiverShell() {
       }
     >
       <Routes>
+        <Route path="peta" element={<MapPage deviceIds={deviceIds} detailPath={(id) => `/gelang-saya/${id}`} />} />
         <Route path="riwayat-sos" element={<SosHistoryPage events={events} deviceIds={eventDeviceIds} />} />
         <Route path="gelang-saya" element={<MyDevicesPage deviceIds={deviceIds} />} />
         <Route path="gelang-saya/:deviceId" element={<MyDeviceDetailPage deviceIds={deviceIds} />} />
-        <Route path="pesan" element={<MessagesPage sosLink={sosLink} />} />
         {/* Halaman lama: detak jantung & orientasi kini di tab Analitik, perangkat di Gelang Saya */}
         <Route path="detak-jantung" element={<Navigate to="/?tab=analitik" replace />} />
         <Route path="orientasi" element={<Navigate to="/?tab=analitik" replace />} />
         <Route path="perangkat" element={<Navigate to={deviceId ? `/gelang-saya/${deviceId}` : '/gelang-saya'} replace />} />
-        <Route path="pengaturan/*" element={<SettingsLayout base="/pengaturan" groups={CAREGIVER_GROUPS} />} />
+        <Route path="pengaturan/*" element={<SettingsLayout base="/pengaturan" />} />
         <Route path="bantuan" element={<HelpPage />} />
         <Route
           path="*"

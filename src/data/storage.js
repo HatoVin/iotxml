@@ -2,7 +2,7 @@ import { STORE_VERSION } from './mock'
 
 // Penyimpanan perubahan di localStorage. Semua dibungkus try/catch:
 // mode privat, kuota penuh, atau JSON rusak tidak boleh membuat dashboard mati.
-const REQUIRED = ['deviceMeta', 'users', 'notifications', 'conversations', 'integrations', 'settings']
+const REQUIRED = ['deviceMeta', 'users', 'notifications', 'settings']
 
 export function loadStore(key, extraRequired = []) {
   try {

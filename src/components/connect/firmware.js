@@ -1,4 +1,5 @@
-// Kontrak data antara gelang (firmware ESP32) dan dashboard. Dashboard hanya MEMBACA path ini.
+// Kontrak data antara gelang (firmware ESP32) dan dashboard. Gelang menulis path ini; dashboard
+// membacanya, dan hanya menulis balik tanggapan SOS dan perintah Cari gelang (lihat data/firebaseSource.js).
 
 export const DEVICE_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -26,6 +27,20 @@ export const DEVICE_FIELDS = [
   ['roll_deg, pitch_deg, heading_deg, compass_dir', 'orientasi IMU'],
 ]
 
+// Lokasi dari pemindaian WiFi (lihat docs/panduan-engineer-lokasi.md)
+export const LOCATION_FIELDS = [
+  ['lat, lng', 'angka desimal, dari layanan geolokasi WiFi'],
+  ['accuracy_m', 'radius akurasi dalam meter'],
+  ['source', '"wifi"'],
+  ['fix_ms', 'waktu pemindaian (epoch ms)'],
+]
+
+// Perintah "Cari gelang" dari dashboard
+export const COMMAND_FIELDS = [
+  ['command', 'dibaca gelang: { type: "locate", at, by }'],
+  ['command_ack_ms', 'ditulis gelang setelah lokasi baru terkirim; isinya salinan command.at'],
+]
+
 // Field kejadian di sos_events/<id>/<eventId>
 export const EVENT_FIELDS = [
   ['timestamp_ms', 'waktu SOS (epoch ms)'],
@@ -33,6 +48,7 @@ export const EVENT_FIELDS = [
   ['gesture, confidence, inference_ms', 'hasil model (untuk gestur)'],
   ['urgency, bpm, bpm_valid', 'kondisi saat SOS'],
   ['acknowledged', 'false (dashboard yang menandai)'],
+  ['location', 'salinan lokasi terakhir saat SOS'],
 ]
 
 export const exampleDevice = (id) =>
@@ -52,6 +68,7 @@ export const exampleDevice = (id) =>
           pitch_deg: 0,
           heading_deg: 90,
           compass_dir: 'E',
+          location: { lat: -6.1994, lng: 106.8325, accuracy_m: 45, source: 'wifi', fix_ms: 1764730000000 },
         },
       },
     },

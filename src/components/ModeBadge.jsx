@@ -4,7 +4,7 @@ import { useData } from '../context/useData'
 const STATES = {
   demo: { label: 'Mode demo', dot: 'bg-high', hint: 'Data contoh dengan simulator; tidak tersambung ke gelang asli.' },
   connecting: { label: 'Menghubungkan…', dot: 'bg-offline', hint: 'Menunggu data pertama dari Firebase.' },
-  connected: { label: 'Terhubung ke Firebase', dot: 'bg-ok', hint: 'Membaca data gelang dari Firebase (hanya baca).' },
+  connected: { label: 'Terhubung ke Firebase', dot: 'bg-ok', hint: 'Membaca data gelang langsung dari Firebase.' },
   error: { label: 'Firebase gagal', dot: 'bg-crit', hint: 'Tidak bisa membaca Firebase.' },
 }
 

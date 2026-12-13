@@ -1,28 +1,24 @@
-import { Bell, Palette, PanelLeft, ServerCog, UserRound, Wrench } from 'lucide-react'
+import { Bell, Palette, ServerCog, UserRound } from 'lucide-react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from 'cn'
 import ErrorPage from '../../components/ErrorPage'
 import { useAuth } from '../../context/useAuth'
-import AccountSettings from './AccountSettings'
 import AppearanceSettings from './AppearanceSettings'
 import NotificationSettings from './NotificationSettings'
 import ProfileSettings from './ProfileSettings'
-import SidebarSettings from './SidebarSettings'
 import SystemSettings from './SystemSettings'
 
 const NAV = [
   { to: 'profil', label: 'Profil', icon: UserRound },
-  { to: 'akun', label: 'Akun', icon: Wrench },
   { to: 'tampilan', label: 'Tampilan', icon: Palette },
   { to: 'notifikasi', label: 'Notifikasi', icon: Bell },
-  { to: 'sidebar', label: 'Sidebar', icon: PanelLeft },
   { to: 'sistem', label: 'Sistem', icon: ServerCog, admin: true },
 ]
 
 // /pengaturan (penanggap) dan /admin/pengaturan: menu samping + sub-halaman.
-// base: '/pengaturan' atau '/admin/pengaturan'; groups: menu sidebar peran ini.
-export default function SettingsLayout({ base, groups }) {
+// base: '/pengaturan' atau '/admin/pengaturan'.
+export default function SettingsLayout({ base }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -70,10 +66,9 @@ export default function SettingsLayout({ base, groups }) {
         <Routes>
           <Route index element={<Navigate to={`${base}/profil`} replace />} />
           <Route path="profil" element={<ProfileSettings />} />
-          <Route path="akun" element={<AccountSettings />} />
+          <Route path="akun" element={<Navigate to={`${base}/profil`} replace />} />
           <Route path="tampilan" element={<AppearanceSettings />} />
           <Route path="notifikasi" element={<NotificationSettings />} />
-          <Route path="sidebar" element={<SidebarSettings groups={groups} />} />
           <Route path="sistem" element={admin ? <SystemSettings /> : <ErrorPage code={403} embedded />} />
           <Route path="*" element={<ErrorPage code={404} embedded />} />
         </Routes>

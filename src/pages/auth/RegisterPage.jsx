@@ -17,21 +17,26 @@ export default function RegisterPage() {
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [done, setDone] = useState(null)
+  const [busy, setBusy] = useState(false)
 
   const set = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }))
-    setErrors((x) => ({ ...x, [key]: undefined }))
+    setErrors((x) => ({ ...x, [key]: undefined, form: undefined }))
   }
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
+    if (busy) return
     const found = validateRegistration(users, form)
     setErrors(found)
     if (Object.keys(found).length) {
       document.getElementById(Object.keys(found)[0])?.focus()
       return
     }
-    register(form)
+    setBusy(true)
+    const result = await register(form)
+    setBusy(false)
+    if (result.error) return setErrors({ form: result.error })
     setDone(form.email.trim())
   }
 
@@ -78,8 +83,13 @@ export default function RegisterPage() {
         <FormField id="confirm" label="Konfirmasi password" error={errors.confirm}>
           <PasswordInput id="confirm" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} error={errors.confirm} />
         </FormField>
-        <Button type="submit" className="w-full">
-          Daftar
+        {errors.form && (
+          <p role="alert" className="rounded-md bg-crit-soft px-3 py-2 text-sm text-crit">
+            {errors.form}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={busy}>
+          {busy ? 'Mendaftarkan…' : 'Daftar'}
         </Button>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">

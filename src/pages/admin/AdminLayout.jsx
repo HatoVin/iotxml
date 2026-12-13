@@ -9,15 +9,13 @@ import { useData } from '../../context/useData'
 import { useNow } from '../../hooks/useNow'
 import { ADMIN_GROUPS, MENU, itemOf } from '../../menu'
 import { timeAgo } from '../../utils/format'
-import { conversationsFor, isUnread } from '../../utils/scope'
-import { useAuth } from '../../context/useAuth'
 import AdminHomePage from './AdminHomePage'
 import AdminSosPage from './AdminSosPage'
 import AssignmentsPage from './AssignmentsPage'
-import IntegrationsPage from './IntegrationsPage'
+import ConnectionStatusPage from './ConnectionStatusPage'
 import MonitoringPage from './MonitoringPage'
 import ReportsPage from './ReportsPage'
-import MessagesPage from '../MessagesPage'
+import MapPage from '../MapPage'
 import AdminUsersPage from './AdminUsersPage'
 import HelpPage from '../HelpPage'
 import SettingsLayout from '../settings/SettingsLayout'
@@ -50,9 +48,7 @@ function describe(pathname, wearerOf, deviceIds) {
 }
 
 export default function AdminLayout() {
-  const { user } = useAuth()
-  const { totalPending, wearerOf, deviceIds, allEvents, conversations } = useData()
-  const unreadChats = conversationsFor(user, conversations).filter((c) => isUnread(c, user.id)).length
+  const { totalPending, wearerOf, deviceIds, allEvents } = useData()
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
@@ -82,13 +78,13 @@ export default function AdminLayout() {
           pathname === '/admin' ? [] : deviceHome ? waiting.filter((e) => e.deviceId !== detailId) : waiting,
         onAck: null,
         viewTo: '/admin/sos',
+        mapTo: (id) => `/admin/peta?gelang=${id}`,
       }}
       sidebar={
         <Sidebar
           groups={ADMIN_GROUPS}
           badges={{
             '/admin/sos': { count: totalPending, hint: 'belum ditanggapi', alert: true },
-            '/admin/pesan': { count: unreadChats, hint: 'percakapan belum dibaca' },
           }}
         >
           <DevicePicker deviceIds={deviceIds} selected={selected} onSelect={openDevice} allOption />
@@ -97,15 +93,16 @@ export default function AdminLayout() {
     >
       <Routes>
         <Route index element={<AdminHomePage />} />
+        <Route path="peta" element={<MapPage deviceIds={deviceIds} detailPath={(id) => `/admin/gelang/${id}`} />} />
         <Route path="sos" element={<AdminSosPage />} />
         <Route path="monitoring" element={<MonitoringPage />} />
         <Route path="penugasan" element={<AssignmentsPage />} />
         <Route path="perangkat" element={<Navigate to="/admin/penugasan" replace />} />
         <Route path="laporan" element={<ReportsPage />} />
-        <Route path="integrasi" element={<IntegrationsPage />} />
-        <Route path="pesan" element={<MessagesPage sosLink={(id) => `/admin/sos?sos=${id}`} />} />
+        <Route path="koneksi" element={<ConnectionStatusPage />} />
+        <Route path="integrasi" element={<Navigate to="/admin/koneksi" replace />} />
         <Route path="pengguna" element={<AdminUsersPage />} />
-        <Route path="pengaturan/*" element={<SettingsLayout base="/admin/pengaturan" groups={ADMIN_GROUPS} />} />
+        <Route path="pengaturan/*" element={<SettingsLayout base="/admin/pengaturan" />} />
         <Route path="bantuan" element={<HelpPage base="/admin" />} />
         <Route path="gelang/:deviceId/*" element={<AdminDeviceDetail />} />
         <Route path="*" element={<ErrorPage code={404} embedded />} />

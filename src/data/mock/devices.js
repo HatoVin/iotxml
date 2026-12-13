@@ -1,5 +1,6 @@
+import { sampleLocation } from './locations'
 import { SAMPLE_SOS } from './options'
-import { HOUR } from './random'
+import { HOUR, seededRandom } from './random'
 
 // BPM dasar tiap gelang; simulator bergerak di sekitar nilai ini.
 export const BASE_BPM = {
@@ -23,7 +24,11 @@ const base = {
 // devices/<deviceId>: bentuknya SAMA seperti di Firebase RTDB.
 // Tanpa SOS contoh (bawaan), wristband-01 dan 05 tidak sedang alarm.
 export function createDevices(now) {
-  const devices = sampleDevices(now)
+  const rng = seededRandom(7)
+  // Gelang offline tetap menyimpan lokasi terakhirnya.
+  const devices = Object.fromEntries(
+    Object.entries(sampleDevices(now)).map(([id, d]) => [id, { ...d, location: sampleLocation(id, d.last_seen_ms, rng) }]),
+  )
   if (SAMPLE_SOS) return devices
   const calm = { sos_active: false, urgency: 'NORMAL' }
   return {

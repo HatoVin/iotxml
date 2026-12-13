@@ -2,7 +2,6 @@ import { Pencil, Trash2, Watch } from 'lucide-react'
 import ConnectDeviceDialog from '../../components/connect/ConnectDeviceDialog'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from 'cn'
@@ -10,6 +9,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import DeviceFormDialog from '../../components/devices/DeviceFormDialog'
 import EmptyState from '../../components/EmptyState'
 import { useData } from '../../context/useData'
+import { showSaved } from '../../utils/saved'
 import { useNow } from '../../hooks/useNow'
 import { timeAgo } from '../../utils/format'
 
@@ -93,12 +93,9 @@ export default function AssignmentsPage() {
         description={
           mode === 'demo'
             ? 'Gelang dikeluarkan dari daftar beserta data contohnya dan dilepas dari penanggapnya.'
-            : 'Gelang dikeluarkan dari daftar dan dilepas dari penanggapnya. Data di Firebase tidak diubah.'
+            : 'Gelang dikeluarkan dari daftar dan dilepas dari penanggapnya. Data gelangnya di Firebase tidak dihapus.'
         }
-        onConfirm={() => {
-          removeDevice(deleting)
-          toast.success(`${deleting} dihapus dari daftar`)
-        }}
+        onConfirm={() => showSaved(removeDevice(deleting), `${deleting} dihapus dari daftar`)}
         onClose={() => setDeleting(null)}
       />
     </section>

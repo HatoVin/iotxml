@@ -79,6 +79,26 @@ export function faqItems({ base, admin, lo, hi }) {
       ),
     },
     {
+      q: 'Bagaimana cara mengetahui lokasi pemakai?',
+      text: 'lokasi peta cari gelang posisi akurasi wifi google maps find location',
+      a: (
+        <div className="space-y-2">
+          <p>
+            Buka{' '}
+            <Link to={`${base}/peta`} className="font-medium text-primary underline-offset-4 hover:underline">
+              Peta Gelang
+            </Link>{' '}
+            lalu pilih gelangnya. Tekan <strong>Cari gelang</strong> untuk meminta lokasi terbaru, atau{' '}
+            <strong>Buka di Google Maps</strong> untuk petunjuk arah.
+          </p>
+          <p>
+            Lokasi diperkirakan dari WiFi di sekitar gelang, jadi ketepatannya puluhan sampai ratusan meter. Lingkaran di
+            peta menunjukkan kisarannya. Gelang yang tidak tersambung WiFi hanya menampilkan <strong>lokasi terakhir</strong>.
+          </p>
+        </div>
+      ),
+    },
+    {
       q: 'Bagaimana cara menghubungkan gelang baru?',
       text: 'hubungkan gelang baru daftar sambungkan firmware engineer',
       a: (

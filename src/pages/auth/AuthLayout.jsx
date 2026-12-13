@@ -1,13 +1,15 @@
 import { Watch } from 'lucide-react'
 import { Navigate, useLocation } from 'react-router-dom'
+import SessionLoading from '../../components/SessionLoading'
 import ThemeToggle from '../../components/ThemeToggle'
 import { afterLogin, useAuth } from '../../context/useAuth'
 
 // Tata letak halaman autentikasi: form di kiri, pratinjau dashboard di kanan
 // (layar kecil: hanya form). Pengguna yang sudah masuk diarahkan ke berandanya.
 export default function AuthLayout({ children }) {
-  const { user } = useAuth()
+  const { user, ready } = useAuth()
   const from = useLocation().state?.from
+  if (!ready) return <SessionLoading />
   if (user) return <Navigate to={afterLogin(user.role, from)} replace />
 
   return (

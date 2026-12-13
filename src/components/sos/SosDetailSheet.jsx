@@ -1,4 +1,5 @@
 import { Hand, RotateCw } from 'lucide-react'
+import { useMemo } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -21,6 +22,9 @@ import {
   gestureLabel,
   timeAgo,
 } from '../../utils/format'
+import { fixLine, validLocation } from '../../utils/location'
+import DeviceMap from '../map/DeviceMap'
+import { GoogleMapsButton } from '../map/LocationInfo'
 import { EventStatus, UrgencyLabel } from './labels'
 import { useRespond } from './useRespond'
 
@@ -89,6 +93,9 @@ function Detail({ event: e }) {
         </dl>
 
         <Separator />
+        <EventLocation event={e} />
+
+        <Separator />
         <section aria-labelledby="timeline">
           <h3 id="timeline" className="mb-3 text-sm font-medium">
             Linimasa
@@ -138,6 +145,39 @@ function Detail({ event: e }) {
       )}
     </>
   )
+}
+
+// Lokasi yang dikirim gelang bersama SOS; bila tidak ada, lokasi terakhir gelang itu.
+function EventLocation({ event: e }) {
+  const { devices } = useData()
+  const own = validLocation(e.location)
+  const loc = own || validLocation(devices[e.deviceId]?.location)
+  return (
+    <section aria-labelledby="lokasi-sos" className="grid gap-2">
+      <div>
+        <h3 id="lokasi-sos" className="text-sm font-medium">
+          {own ? 'Lokasi saat SOS' : 'Lokasi terakhir gelang'}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          {!loc ? 'Gelang tidak mengirim lokasi.' : own ? fixLine(loc) : `SOS ini tidak menyertakan lokasi. ${fixLine(loc)}`}
+        </p>
+      </div>
+      {loc && (
+        <>
+          <EventMap lat={loc.lat} lng={loc.lng} accuracy={loc.accuracy_m} />
+          <GoogleMapsButton location={loc} />
+        </>
+      )}
+    </section>
+  )
+}
+
+function EventMap({ lat, lng, accuracy }) {
+  const points = useMemo(
+    () => [{ id: 'sos', lat, lng, accuracy_m: accuracy, tone: 'crit', text: '!', label: 'Lokasi SOS' }],
+    [lat, lng, accuracy],
+  )
+  return <DeviceMap points={points} interactive={false} label="Peta lokasi SOS" className="h-44" />
 }
 
 function Field({ label, children }) {
