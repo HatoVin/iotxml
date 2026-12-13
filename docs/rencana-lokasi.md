@@ -45,7 +45,7 @@ Setiap tahap: lint, build, uji, lalu berhenti dan ringkas.
 - Panduan Engineer di Hubungkan Gelang ditambah field lokasi dan perintah.
 
 ### Tahap C — Firebase Auth ✅ selesai (diuji di emulator, belum dipasang di project asli)
-- Mode firebase: masuk, daftar (status pending, disetujui admin), lupa password lewat Firebase Auth; peran dan status dibaca dari `users/<uid>`.
+- Mode firebase: masuk, daftar (langsung aktif tanpa gelang; keputusan 2026-12-13, sebelumnya menunggu persetujuan admin), lupa password lewat Firebase Auth; peran dan status dibaca dari `users/<uid>`.
 - Ubah password di Pengaturan.
 - Usulan `database.rules.json` (wajib login; penanggap hanya gelang yang ditugaskan; gelang menulis datanya sendiri dengan akun gelang). Dipasang tim lewat Firebase Console setelah dicek.
 - Catatan untuk tim Engineer: gelang harus login dengan akun gelang setelah rules dipasang.

@@ -65,24 +65,32 @@ export function AuthProvider({ children }) {
     navigate('/masuk', { replace: true })
   }
 
-  // Akun baru berstatus pending sampai disetujui admin. Mengembalikan { error } | { ok }.
+  // Akun baru langsung aktif dan langsung masuk, tetapi belum memegang gelang.
+  // Mengembalikan { error } | { ok }.
   async function register({ name, email, password }) {
-    if (!demo) return (await firebaseAuth()).register({ name, email, password })
+    if (!demo) {
+      setLeaving(false)
+      return (await firebaseAuth()).register({ name, email, password })
+    }
+    const id = `user-${Date.now().toString(36)}`
     upsertUser({
+      id,
       username: makeUsername(users, email),
       name: name.trim(),
       email: email.trim().toLowerCase(),
       password,
       phone: '',
       role: 'caregiver',
-      status: 'pending',
+      status: 'active',
     })
     addNotification({
       type: 'user',
-      title: `Pendaftar baru: ${name.trim()}`,
-      body: 'Menunggu persetujuan admin.',
+      title: `Penanggap baru: ${name.trim()}`,
+      body: 'Belum memegang gelang. Tugaskan lewat Gelang & Penugasan.',
       audience: 'admin',
     })
+    writeSession(id, false)
+    setUserId(id)
     return { ok: true }
   }
 

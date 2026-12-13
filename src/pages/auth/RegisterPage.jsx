@@ -1,6 +1,6 @@
-import { CircleCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { FormField, PasswordInput, TextInput } from '../../components/FormField'
 import { useAuth } from '../../context/useAuth'
@@ -10,13 +10,12 @@ import AuthLayout, { AuthHeading } from './AuthLayout'
 
 const EMPTY = { name: '', email: '', password: '', confirm: '' }
 
-// Pendaftaran penanggap. Akun baru menunggu persetujuan admin sebelum bisa masuk.
+// Pendaftaran penanggap. Akun langsung aktif; setelah berhasil, AuthLayout mengarahkan ke dashboard.
 export default function RegisterPage() {
   const { register } = useAuth()
   const { users } = useData()
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
-  const [done, setDone] = useState(null)
   const [busy, setBusy] = useState(false)
 
   const set = (key) => (e) => {
@@ -37,31 +36,13 @@ export default function RegisterPage() {
     const result = await register(form)
     setBusy(false)
     if (result.error) return setErrors({ form: result.error })
-    setDone(form.email.trim())
-  }
-
-  if (done) {
-    return (
-      <AuthLayout>
-        <div role="status" className="text-center">
-          <CircleCheck size={40} className="mx-auto text-ok" />
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">Pendaftaran terkirim</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Akun <strong className="text-foreground">{done}</strong> sedang menunggu persetujuan admin.
-            Setelah disetujui, kamu bisa masuk memakai email dan password tadi.
-          </p>
-          <Button asChild className="mt-6 w-full">
-            <Link to="/masuk">Ke halaman masuk</Link>
-          </Button>
-        </div>
-      </AuthLayout>
-    )
+    toast.success(`Akun dibuat. Selamat datang, ${form.name.trim()}`)
   }
 
   return (
     <AuthLayout>
       <AuthHeading title="Buat akun">
-        Daftar sebagai penanggap. Admin perlu menyetujui akunmu sebelum bisa dipakai.
+        Daftar sebagai penanggap. Akunmu langsung bisa dipakai, lalu admin menugaskan gelang kepadamu.
       </AuthHeading>
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <FormField id="name" label="Nama lengkap" error={errors.name}>

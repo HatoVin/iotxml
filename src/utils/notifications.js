@@ -44,12 +44,14 @@ export function liveNotifications({ deviceIds, devices, allEvents, users, wearer
   }
 
   for (const u of users) {
-    if (u.status !== 'pending') continue
+    // Akun lama yang masih pending, dan penanggap baru yang belum diberi gelang
+    const pending = u.status === 'pending'
+    if (!pending && !(u.status === 'active' && u.role === 'caregiver' && !u.device_ids.length)) continue
     list.push({
       id: `user-${u.id}`,
       type: 'user',
-      title: `Pendaftar baru: ${u.name}`,
-      body: 'Menunggu persetujuan admin.',
+      title: `${pending ? 'Pendaftar' : 'Penanggap'} baru: ${u.name}`,
+      body: pending ? 'Menunggu persetujuan admin.' : 'Belum memegang gelang. Tugaskan lewat Gelang & Penugasan.',
       audience: 'admin',
       ts: u.created_at_ms,
     })

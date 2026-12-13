@@ -35,7 +35,7 @@
       ".read": "auth != null && root.child('users/' + auth.uid + '/role').val() === 'admin' && root.child('users/' + auth.uid + '/status').val() === 'active'",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && ((root.child('users/' + auth.uid + '/role').val() === 'admin' && root.child('users/' + auth.uid + '/status').val() === 'active') || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'caregiver' && newData.child('status').val() === 'pending' && newData.child('email').val() === auth.token.email && !newData.child('device_ids').exists()))",
+        ".write": "auth != null && ((root.child('users/' + auth.uid + '/role').val() === 'admin' && root.child('users/' + auth.uid + '/status').val() === 'active') || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'caregiver' && newData.child('status').val() === 'active' && newData.child('email').val() === auth.token.email && !newData.child('device_ids').exists()))",
         ".validate": "newData.hasChildren(['name', 'email', 'role', 'status'])",
         "name": {
           ".write": "auth != null && auth.uid === $uid && data.exists() && newData.exists()",

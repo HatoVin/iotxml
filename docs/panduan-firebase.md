@@ -19,10 +19,10 @@ Nilainya ada di *Project settings → Your apps* (buat app Web kalau belum ada).
 
 ## 3. Buat admin pertama
 
-Semua pendaftar otomatis menjadi penanggap yang menunggu persetujuan. Admin pertama harus diangkat manual:
+Semua pendaftar langsung aktif sebagai penanggap, tetapi belum bisa melihat data gelang mana pun sampai admin menugaskannya. Admin pertama harus diangkat manual:
 
 1. Buka dashboard → **Daftar**, buat akun untuk admin.
-2. Di Firebase Console → *Realtime Database* → `users` → akun tadi, ubah `role` menjadi `admin` dan `status` menjadi `active`.
+2. Di Firebase Console → *Realtime Database* → `users` → akun tadi, ubah `role` menjadi `admin`.
 
 Kalau pendaftaran ditolak karena aturan lama, pasang dulu blok `users` dari `database.rules.json`.
 
@@ -59,6 +59,6 @@ Isi aturannya:
 
 ## Batasan yang perlu diketahui
 
-- **Menghapus pengguna** di dashboard hanya menghapus datanya. Akun loginnya dihapus di *Authentication → Users*. Untuk menutup akses, **Nonaktifkan** sudah cukup.
+- **Menghapus pengguna** di dashboard hanya menghapus data dan penugasannya; ia masih bisa masuk lagi sebagai penanggap tanpa gelang. Untuk menutup akses, pakai **Nonaktifkan**. Akun loginnya dihapus di *Authentication → Users*.
 - **Nama pemakai gelang** dan pengaturan (batas BPM, timeout) tersimpan di browser masing-masing, belum di Firebase.
 - **Tetapkan ulang penanggap** pada satu SOS hanya terlihat oleh penanggap yang juga memegang gelangnya.

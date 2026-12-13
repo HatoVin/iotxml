@@ -94,7 +94,7 @@ export default function AdminUsersPage() {
               <UserPlus /> Tambah Pengguna
             </Button>
           ) : (
-            <p className="text-sm text-muted-foreground">Pengguna baru mendaftar sendiri, lalu disetujui di sini.</p>
+            <p className="text-sm text-muted-foreground">Pengguna baru mendaftar sendiri. Tugaskan gelangnya di Gelang & Penugasan.</p>
           )}
         </div>
       </div>
@@ -111,7 +111,7 @@ export default function AdminUsersPage() {
         description={[
           demo
             ? 'Akun ini dihapus permanen.'
-            : 'Datanya dihapus dan aksesnya ditutup. Kalau ia masuk lagi, akunnya kembali menunggu persetujuan. Untuk menutup akses saja, cukup Nonaktifkan.',
+            : 'Data dan penugasannya dihapus, tetapi ia masih bisa masuk lagi sebagai penanggap tanpa gelang. Untuk menutup aksesnya, pilih Nonaktifkan.',
           deleting?.device_ids.length ? `${deleting.device_ids.length} gelang yang dipegangnya menjadi belum ditugaskan.` : '',
         ].join(' ')}
         onConfirm={() => showSaved(removeUser(deleting.id), `${deleting.name} dihapus`)}

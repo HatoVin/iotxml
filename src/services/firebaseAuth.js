@@ -20,7 +20,8 @@ import { app, db } from '../firebase'
 // Firebase Auth (email + password) untuk mode firebase. Peran, status, dan gelang yang dipegang
 // ada di users/<uid>; password hanya ada di Firebase Auth. Dimuat dengan import() dinamis,
 // jadi tidak ikut di bundle mode demo.
-// Akun baru selalu penanggap berstatus pending. Admin pertama diangkat lewat Firebase Console
+// Akun baru langsung aktif sebagai penanggap tanpa gelang, jadi belum bisa melihat data siapa pun
+// sampai admin menugaskan gelang. Admin pertama diangkat lewat Firebase Console
 // (lihat docs/panduan-firebase.md).
 
 const auth = app ? getAuth(app) : null
@@ -75,9 +76,26 @@ const createProfile = (fbUser, name) =>
     email: fbUser.email,
     phone: '',
     role: 'caregiver',
-    status: 'pending',
+    status: 'active',
     created_at_ms: Date.now(),
   })
+
+// Selama akun baru ditulis, perubahan sesi ditahan: Firebase menampilkan data lokal sebelum server
+// menjawab, dan pengguna tidak boleh masuk sebentar lalu terlempar kalau ternyata ditolak.
+let held = false
+let replay = () => {}
+async function saveProfile(fbUser, name) {
+  held = true
+  try {
+    await createProfile(fbUser, name)
+  } catch (e) {
+    await fbSignOut(auth)
+    throw e
+  } finally {
+    held = false
+    replay()
+  }
+}
 
 // Mengikuti sesi: onChange(user | null) saat masuk, keluar, atau saat admin mengubah peran,
 // status, atau gelang pengguna ini.
@@ -92,13 +110,16 @@ export function watchSession(onChange, onError) {
   const stopAuth = onAuthStateChanged(auth, (fbUser) => {
     stopProfile()
     stopProfile = () => {}
+    replay = () => {}
     if (!fbUser) {
       active = false
       return onChange(null)
     }
     stopProfile = onValue(
       ref(db, `users/${fbUser.uid}`),
-      (snap) => {
+      function handle(snap) {
+        replay = () => handle(snap)
+        if (held) return
         const profile = snap.exists() ? toUser(fbUser.uid, snap.val()) : null
         const wasActive = active
         active = profile?.status === 'active'
@@ -133,10 +154,13 @@ export const signIn = (email, password, remember) =>
     await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
     const { user } = await signInWithEmailAndPassword(auth, email.trim(), password)
     try {
-      const snap = await get(ref(db, `users/${user.uid}`))
-      // Pendaftaran yang terputus di tengah jalan: datanya dibuat sekarang.
-      if (!snap.exists()) await createProfile(user)
-      const profile = snap.exists() ? toUser(user.uid, snap.val()) : { status: 'pending' }
+      let snap = await get(ref(db, `users/${user.uid}`))
+      // Pendaftaran yang terputus di tengah jalan, atau datanya dihapus admin: dibuat sekarang.
+      if (!snap.exists()) {
+        await saveProfile(user)
+        snap = await get(ref(db, `users/${user.uid}`))
+      }
+      const profile = toUser(user.uid, snap.val())
       if (profile.status === 'active') return { user: profile }
       await fbSignOut(auth)
       return { error: STATUS_ERROR[profile.status] }
@@ -146,15 +170,12 @@ export const signIn = (email, password, remember) =>
     }
   })
 
+// Berhasil mendaftar = langsung masuk.
 export const register = ({ name, email, password }) =>
   run(async () => {
     const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password)
-    try {
-      await updateProfile(user, { displayName: name.trim() })
-      await createProfile(user, name.trim())
-    } finally {
-      await fbSignOut(auth)
-    }
+    await saveProfile(user, name.trim())
+    await updateProfile(user, { displayName: name.trim() }).catch(() => {}) // hanya pelengkap
     return { ok: true }
   })
 

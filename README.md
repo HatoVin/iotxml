@@ -36,6 +36,8 @@ Tanpa `.env`, dashboard berjalan di **mode demo** dan langsung bisa dipakai.
 
 Masuk juga bisa memakai email. Untuk mencoba pesan galat, akun `yoga` (nonaktif) dan `fajar` (menunggu persetujuan) memakai password `penanggap123` tetapi tidak bisa masuk.
 
+Akun baru lewat **Daftar** langsung aktif sebagai penanggap tanpa gelang; admin yang menugaskan gelangnya.
+
 Login demo hanya **simulasi** di browser; mode firebase memakai Firebase Auth. Password contoh tersimpan di data demo, jadi jangan dipakai untuk akun sungguhan.
 
 ## Mode data: demo vs firebase
@@ -138,7 +140,7 @@ Ada tiga tema: **Palet Hijau** (bawaan; krem `#f6f0d8`, hijau muda `#c6d99e`, sa
 | `/admin/peta` | Peta Gelang |
 | `/admin/monitoring` | Monitoring gelang |
 | `/admin/sos` | Log SOS: tugaskan, impor/ekspor CSV |
-| `/admin/pengguna` | Pengguna: setujui, nonaktifkan, hapus (tambah: mode demo) |
+| `/admin/pengguna` | Pengguna: edit, nonaktifkan, hapus (tambah: mode demo) |
 | `/admin/penugasan` | Gelang & Penugasan, Hubungkan Gelang |
 | `/admin/laporan` | Laporan dan grafik |
 | `/admin/koneksi` | Status Koneksi: Firebase dan gelang yang masih mengirim data |
