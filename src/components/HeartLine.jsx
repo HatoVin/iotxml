@@ -6,7 +6,7 @@ const W = 300
 const H = 100
 
 // Garis detak jantung di atas pita zona normal 50–110; bagian di luar batas berwarna merah.
-// points: [{ t, bpm }]
+// points: [{ t, bpm }]. faded: garis diredupkan (data lama); angkanya tetap jelas terbaca.
 export default function HeartLine({ points, faded = false }) {
   const id = useId()
   const { lo: BPM_LOW, hi: BPM_HIGH, isOut } = useBpmLimits()
@@ -28,12 +28,12 @@ export default function HeartLine({ points, faded = false }) {
   const [top, bottom] = [y(BPM_HIGH), y(BPM_LOW)]
 
   return (
-    <div className={`flex h-full flex-col gap-1 ${faded ? 'opacity-60' : ''}`}>
+    <div className="flex h-full flex-col gap-1">
       <div className="relative min-h-0 flex-1">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
-          className="absolute inset-0 size-full overflow-visible"
+          className={`absolute inset-0 size-full overflow-visible ${faded ? 'opacity-60' : ''}`}
           role="img"
           aria-label={`Tren ${values.length} data BPM, terakhir ${last}`}
         >
